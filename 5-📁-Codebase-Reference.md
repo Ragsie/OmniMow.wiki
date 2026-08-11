@@ -1,8 +1,6 @@
 
 To ensure the code is always up to date (Single Source of Truth), here is an overview of the most important files with direct links to them in the repository.
 
-*(Note: Adjust the links if your folder structure changes in the repository).*
-
 ## 1. Infrastructure & Setup
 * **[host_setup.sh](https://github.com/Ragsie/worx-ros2-mower/blob/main/system_setup/host_setup.sh)**
   * *Description:* Run this script once on a fresh Ubuntu 24.04 machine. It debloats the system, enables I2C/SPI hardware, installs Docker, pulls the containers, and sets up Portainer.
