@@ -1,1 +1,50 @@
-place
+---
+
+## 1. Project Overview & Architecture
+This project involves converting a Worx Landroid robotic lawnmower into a fully autonomous, AI-driven robot. The original proprietary control board has been bypassed, and the robot is now driven by an advanced ROS 2 (Humble/Jazzy) network running 100% containerized via Docker.
+
+**Key Technologies:**
+* **RTK-GPS:** Ensures millimeter-precise navigation via Nav2.
+* **VESC Motor Control:** Drives the propulsion via CAN-bus.
+* **ToF (Time-of-Flight) Sensors:** Handles near-field obstacle avoidance.
+* **AI Vision (YOLO26):** A USB webcam paired with a YOLO26 AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans and pets (e.g., the dog or the outdoor cats) and halts the machine instantly.
+
+### 1.1 Hardware Stack
+* **Main Brain:** Raspberry Pi 4/5 or Intel N100 Mini PC running Ubuntu Server 24.04 LTS.
+* **Microcontroller (The Arms):** ESP32 Development Board (handles hardware I/O and translates ROS 2 commands to CAN-bus).
+* **Motor Control:** 2x VESC controllers (networked via CAN-bus using a 3.3V SN65HVD230 Transceiver).
+* **Vision / AI Safety:** Standard USB Webcam.
+* **Near-Field Sensors:** VL53L5X (8x8 3D) ToF sensors via a TCA9548A I2C Multiplexer.
+* **Physical Safety:** The original Worx bumper switch mapped to a GPIO ground interrupt on the ESP32.
+
+---
+
+## 2. Current Status (What is Working)
+The following phases have been fully developed and implemented in the codebase:
+
+1. **Host OS:** The Ubuntu server is debloated. I2C, SPI, and Docker are configured with the correct hardware-passthrough permissions.
+2. **Docker Infrastructure:** The entire ROS 2 environment runs in Docker Compose using `network_mode: "host"`, allowing containers to share topics seamlessly. An automated CI/CD pipeline is set up via GitHub Actions to build ARM64/AMD64 multi-arch containers.
+3. **YOLO AI Emergency Stop:** Runs the YOLO26 Nano model. To save CPU cycles on the main brain, it is hardcoded to run at 1 FPS. It automatically triggers the `/e_stop` ROS 2 topic when danger is detected. The Docker image has been heavily optimized (CPU-only PyTorch, headless OpenCV) to reduce size.
+4. **ToF Sensor Node:** Reads the I2C multiplexer and compresses the 8x8 (64 zones) 3D distance data down to a flat 1D `LaserScan` signal (8 columns) that Nav2 natively understands.
+5. **Micro-ROS ESP32 Logic:** The C++ code (PlatformIO) listens to drive commands (`/cmd_vel`) and E-stops (`/e_stop`). It features a hardware interrupt for the bumper. If either the AI or the bumper reports an error, the VESC motors are instantly forced to 0 RPM. It also includes an "Anti-Lawn-Tearing" filter to prevent zero-radius turns, and dynamic kinematic updates via `/robot_config`.
+
+---
+
+## 3. Pending Tasks (To-Do)
+Before the robot is fully operational on the lawn, the following tasks must be completed:
+
+### 3.1 VESC Tool Setup & Calibration (Hardware)
+* **Task:** The ESP32 is sending CAN data, but the VESCs need to be calibrated.
+* **Action:** Connect the VESCs to a PC via USB (VESC Tool). Run "Motor Detection", set current limits (Amps) to protect the Worx motors from burning out, and activate the CAN-bus receiver. Map VESC ID 1 (Right) and VESC ID 2 (Left) to match the C++ code.
+
+### 3.2 Odometry (Software/ESP32 Loop)
+* **Task:** Currently, the system runs in an "Open Loop". Nav2 sends speed commands but doesn't know if the wheels are actually turning.
+* **Action:** Update the ESP32 C++ code to request actual RPM data from the VESCs. Convert these RPMs back into movement metrics and publish them to ROS 2 on the `/odom` topic. Nav2 requires this feedback to navigate.
+
+### 3.3 RTK-GPS & Nav2 Core (Software)
+* **Task:** In `docker-compose.yml`, the `ros2_nav` service is currently just a placeholder running `tail -f /dev/null`.
+* **Action:** Write the `nav2_params.yaml` configuration and set up nodes to receive NMEA data from the RTK-GPS. Define the routing map and "No-Go" zones for the lawn. *Crucial:* Disable "Spin" recovery behaviors and configure the local planner (e.g., Regulated Pure Pursuit) to enforce a minimum forward velocity to prevent turf tearing.
+
+### 3.4 AI Fine-Tuning (Optional)
+* **Task:** The model `yolo26n.pt` currently recognizes standard COCO classes (0=Person, 15=Cat, 16=Dog).
+* **Action:** To detect custom hazards (like specific garden toys), record a dataset from the mower's perspective, label it via Label Studio, train a new `.pt` model, and deploy it to the robot.
