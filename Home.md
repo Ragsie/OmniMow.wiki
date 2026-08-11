@@ -24,7 +24,7 @@ This project involves converting a Worx Landroid robotic lawnmower into a fully 
 * **AI Vision (YOLO26):** A USB webcam paired with a YOLO26 AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans and pets (e.g., the dog or the outdoor cats) and halts the machine instantly.
 
 ### 1.1 Hardware Stack
-* **Main Brain:** Raspberry Pi 4/5 or Intel N100 Mini PC running Ubuntu Server 24.04 LTS.
+* **Main Brain:** Raspberry Pi 4/5 or alike running Ubuntu Server 24.04 LTS.
 * **Microcontroller (The Arms):** ESP32 Development Board (handles hardware I/O and translates ROS 2 commands to CAN-bus).
 * **Motor Control:** 2x VESC controllers (networked via CAN-bus using a 3.3V SN65HVD230 Transceiver).
 * **Vision / AI Safety:** Standard USB Webcam.
