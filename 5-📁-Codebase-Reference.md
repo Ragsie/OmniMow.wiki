@@ -4,9 +4,9 @@ To ensure the code is always up to date (Single Source of Truth), here is an ove
 *(Note: Adjust the links if your folder structure changes in the repository).*
 
 ## 1. Infrastructure & Setup
-* **[prepare_host.sh](../blob/main/prepare_host.sh)**
+* **[host_setup.sh](https://github.com/Ragsie/worx-ros2-mower/blob/main/system_setup/host_setup.sh)**
   * *Description:* Run this script once on a fresh Ubuntu 24.04 machine. It debloats the system, enables I2C/SPI hardware, installs Docker, pulls the containers, and sets up Portainer.
-* **[docker-compose.yml](../blob/main/docker-compose.yml)**
+* **[docker-compose.yml](../blob/main/system_setup/docker-compose.yml)**
   * *Description:* Runs on the main brain (Raspberry Pi/Intel). Pulls the pre-built images (YOLO, ToF, ROSbridge, Micro-ROS) and runs them all efficiently via `network_mode: "host"`.
 
 ## 2. AI & Safety (YOLO)
