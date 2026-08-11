@@ -1,4 +1,3 @@
-# 💻 Software Installation
 
 This guide will take you through setting up the software on the main brain (Raspberry Pi/Intel Mini PC) and flashing the microcontroller (ESP32).
 
