@@ -18,7 +18,7 @@ To ensure the code is always up to date (Single Source of Truth), here is an ove
 * **[tof_sensor_node/tof_node.py](../blob/main/tof_sensor_node/tof_node.py)** - Node that reads via the I2C multiplexer and compresses the full 64-zone 3D data down to a flat 1D `LaserScan` signal.
 
 ## 4. Drive Motor Control & Microcontroller (ESP32)
-* **[src/main.cpp](https://github.com/Ragsie/worx-ros2-mower/esp32_code/Drive_Controller/src/main.cpp)** - The Micro-ROS node that handles CAN-bus communication (via SN65HVD230) with the VESC controllers and listens to the bumper's physical hardware interrupt.
+* **[src/main.cpp](https://github.com/Ragsie/worx-ros2-mower/blob/main/esp32_code/Drive_Controller/src/main.cpp)** - The Micro-ROS node that handles CAN-bus communication (via SN65HVD230) with the VESC controllers and listens to the bumper's physical hardware interrupt.
   * *Code Highlight (Anti-Lawn-Tearing filter):* The code includes logic to prevent the mower from rotating sharply in place and destroying the lawn:
     ```cpp
     // --- ANTI-LAWN-TEARING FILTER ---
@@ -32,7 +32,7 @@ To ensure the code is always up to date (Single Source of Truth), here is an ove
     }
     ```
 ## 5. Cutter Motor Control & Microcontroller (ESP32)
-* **[src/main.cpp](https://github.com/Ragsie/worx-ros2-mower/esp32_code/Cutter_Controller/src/main.cpp)** - The Micro-ROS node that handles CAN-bus communication (via SN65HVD230) with the VESC controllers
+* **[src/main.cpp](https://github.com/Ragsie/worx-ros2-mower/blob/main/esp32_code/Cutter_Controller/src/main.cpp)** - The Micro-ROS node that handles CAN-bus communication (via SN65HVD230) with the VESC controllers
 
 ## 6. CI/CD Pipeline
 * **[.github/workflows/docker-build.yml](../blob/main/.github/workflows/docker-build.yml)**
