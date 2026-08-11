@@ -1,4 +1,3 @@
-# 📁 Codebase Reference
 
 To ensure the code is always up to date (Single Source of Truth), here is an overview of the most important files with direct links to them in the repository.
 
