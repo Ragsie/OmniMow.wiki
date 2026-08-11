@@ -1,4 +1,3 @@
-# 🛠️ Hardware & Setup
 
 Here is the complete overview of all components, controllers, and wiring used for the mower and the RTK base station.
 
