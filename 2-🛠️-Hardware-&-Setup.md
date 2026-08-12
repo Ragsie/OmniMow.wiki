@@ -20,12 +20,12 @@ Here is the complete overview of all components, controllers, and wiring used fo
 | **Cables & Plugs** | XT60 + 12-14 AWG Silicone Wire | 1 | High-current power distribution from battery to motors. | - |
 | **Cables & Plugs** | Dupont / JST Wires (24-26 AWG) | 1 | Signal lines and data connections (UART, TX/RX, I2C). | - |
 | **Enclosure** | IP65/IP67 Plastic Junction Box | 1 | Waterproof housing for the outdoor base station electronics. | - |
-| **Navigation** | Raspberry Pi Camera Module 3 12 MP | 1 | Camera module used for visual navigation/obstacle detection. | [Link](https://www.aliexpress.com/item/1005007870760347.html) |
+| **Navigation** | GXIVISION stereo depth camera g | 1 | Camera module used for visual navigation/obstacle detection. | [Link](https://www.aliexpress.com/item/1005004587961991.html?spm=a2g0o.cart.0.0.9b1438daTc4EAE&mp=1&pdp_npi=6%40dis%21DKK%21DKK+359.31%21DKK+305.41%21%21DKK+305.41%21%21%21%402103810f17865715723491939e0f7d%2112000029735100185%21ct%21DK%21753190223%21%211%210%21) |
 | **Navigation** | VL53L5X V2 ToF Laser (8x8) | 2 | Time-of-Flight sensors for short-range obstacle avoidance. | [Link](https://www.aliexpress.com/item/1005006864257651.html) |
 | **Navigation** | BNO085 IMU | 1 | 9-axis motion sensor for accurate heading and odometry. | [Link](https://www.aliexpress.com/item/1005008036466921.html) |
 | **Logic** | ESP32 Microcontroller | 2 | Low-level hardware controller (VESC communication & sensors). | [Link](https://www.aliexpress.com/item/1005009127564554.html) |
 | **Logic** | SN65HVD230 CAN Communication Module | 3 | ESP TWAI Can bus converter. | [Link](https://www.aliexpress.com/item/1005009260778505.html) |
-| **Logic** | Raspberry Pi 4B | 1 | The central brain running ROS 2 and Nav2. | - |
+| **Logic** | Orange pi 5 pro 8gb | 1 | The central brain running ROS 2, Nav, video processing and yolo image recognition | [link](https://www.aliexpress.com/item/1005008607839499.html?spm=a2g0o.cart.0.0.9b1438daTc4EAE&mp=1&pdp_npi=6%40dis%21DKK%21DKK+2938.82%21DKK+1469.41%21%21DKK+1469.41%21%21%21%402103810f17865715723491939e0f7d%2112000045931321565%21ct%21DK%21753190223%21%211%210%21) |
 | **Logic** | TCA9548A | 1 | Multiplexer for I2C sensors. | [Link](https://www.aliexpress.com/item/1005008790013244.html) |
 | **Tools / Test** | CP2102 USB-to-UART Adapter | 1 | Used for initial PC configuration of GPS and LoRa modules. | [Link](https://www.aliexpress.com/item/1005008880984585.html) |
 
