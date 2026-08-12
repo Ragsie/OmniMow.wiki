@@ -97,19 +97,14 @@ Here is the complete overview of all components, controllers, and wiring used fo
 
 ## 3. Hardware Wiring Reference & Pinouts
 
-**ESP32 to VESC (CAN-bus via SN65HVD230 Transceiver 3.3V)**
-* `ESP32 3.3V` -> `Transceiver VCC`
-* `ESP32 GND` -> `Transceiver GND`
-* `ESP32 GPIO 5` -> `Transceiver TX`
-* `ESP32 GPIO 4` -> `Transceiver RX`
-* `Transceiver CAN H & CAN L` -> `VESC 1` -> `VESC 2` *(Daisy chained)*
+## 4. Hardware Wiring Reference & Pinouts
+### ESP32 to VESC (CAN-bus via SN65HVD230 Transceiver 3.3V)
+*   `ESP32 3.3V`  -> `Transceiver VCC`
+*   `ESP32 GND`   -> `Transceiver GND`
+*   `ESP32 GPIO 5`-> `Transceiver TX`
+*   `ESP32 GPIO 4`-> `Transceiver RX`
+*   `Transceiver CAN H & L` -> `VESC 1` -> `VESC 2` *(Daisy chained)*
 
-**ESP32 to Bumper (Physical E-Stop)**
-* `Bumper Switch Pin 1` -> `ESP32 GPIO 15`
-* `Bumper Switch Pin 2` -> `ESP32 GND`
-
-**Raspberry Pi to ToF Sensor (TCA9548A Multiplexer)**
-* `Pi Pin 1 (3.3V)` -> `MUX VIN`
-* `Pi Pin 6 (GND)` -> `MUX GND`
-* `Pi Pin 3 (GPIO 2 - SDA)` -> `MUX SDA`
-* `Pi Pin 5 (GPIO 3 - SCL)` -> `MUX SCL`
+### Orange Pi 5 Pro to USB Devices
+*   `GXIVISION Stereo Camera` -> `USB 3.0 Port`
+*   `ESP32` -> `USB 2.0 Port`
