@@ -97,7 +97,6 @@ Here is the complete overview of all components, controllers, and wiring used fo
 
 ## 3. Hardware Wiring Reference & Pinouts
 
-## 4. Hardware Wiring Reference & Pinouts
 ### ESP32 to VESC (CAN-bus via SN65HVD230 Transceiver 3.3V)
 *   `ESP32 3.3V`  -> `Transceiver VCC`
 *   `ESP32 GND`   -> `Transceiver GND`
