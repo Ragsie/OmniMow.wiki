@@ -15,7 +15,13 @@ The `host_setup.sh` script automates debloating, hardware permission configurati
    git clone [https://github.com/Ragsie/OpenMow-AI.git](https://github.com/Ragsie/OpenMow-AI.git)
    cd OpenMow-AI/system_setup
    ```
-3. The system will automatically reboot when finished.
+3. run host_setup.sh
+   ```bash
+   chmod +x host_setup.sh
+   sudo ./host_setup.sh
+   ```
+
+2. The system will automatically reboot when finished.
 
 ### 1.1 How to Use Portainer (Docker UI)
 The `host_setup.sh` script automatically installs Portainer, giving you a powerful graphical web interface to manage your mower's Docker containers instead of using the command line.
@@ -30,7 +36,7 @@ The `host_setup.sh` script automatically installs Portainer, giving you a powerf
 
 ---
 
-## 2. Flashing the ESP32 Drive Controller
+## 3. Flashing the ESP32 Drive Controller
 The ESP32 translates ROS 2 `/cmd_vel` topics into CAN-bus RPM commands for the VESCs, and handles the physical bumper interrupts.
 
 1. Open Visual Studio Code on your PC.
@@ -42,7 +48,7 @@ The ESP32 translates ROS 2 `/cmd_vel` topics into CAN-bus RPM commands for the V
 
 ---
 
-## 3. ROSBridge & Control Apps (Web UI)
+## 4. ROSBridge & Control Apps (Web UI)
 The `worx-rosbridge` Docker container acts as a WebSocket server (running on port `9090` by default). This allows external applications, smartphones, and web browsers to communicate securely with the ROS 2 network on the mower.
 
 ### Supported Apps & Dashboards
