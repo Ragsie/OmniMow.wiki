@@ -3,7 +3,7 @@ This guide walks you through setting up the host computer (Orange Pi / Raspberry
 
 ---
 
-##🚀 Booting Orange Pi 5 Pro from an M.2 SATA SSD
+## 🚀 Booting Orange Pi 5 Pro from an M.2 SATA SSD
 
 This guide provides a complete, step-by-step process for configuring your Orange Pi 5 Pro to run its operating system from an M.2 SATA SSD.
 
