@@ -48,3 +48,19 @@ Before the robot is fully operational on the lawn, the following tasks must be c
 ### 3.5 Model Conversion (Crucial Next Step)
 *   **Task:** The Orange Pi NPU cannot run native PyTorch (`.pt`) models. 
 *   **Action:** Install the `rknn-toolkit2` on a desktop PC (Linux/Windows WSL), convert the trained `yolo26n.pt` model to `yolo26n.rknn`, and place it in the `stereo_vision_node` directory.
+
+## 4. ROSBridge & Control Apps (Web UI)
+The `worx-rosbridge` Docker container acts as a WebSocket server (running on port `9090` by default). This allows external applications, smartphones, and web browsers to communicate securely with the ROS 2 network on the mower.
+
+### Supported Apps & Dashboards
+To monitor the mower, send manual drive commands (Teleop), you can connect using the following tools:
+
+* **[Foxglove Studio](https://foxglove.dev/) (Highly Recommended):** 
+  Available as a desktop app or directly in the browser. It is the ultimate dashboard for ROS 2. You can create a custom layout with a virtual joystick, camera feed, and a 3D view of the Nav2 map. 
+  * *Connection:* Add a new "Rosbridge" connection and point it to `ws://<YOUR_PI_IP_ADDRESS>:9090`.
+
+* **ROS Control (Android / iOS):**
+  A lightweight mobile app perfect for manual override and joystick control from your phone while standing in the garden.
+
+* **Custom Web Dashboard (roslibjs):**
+  If you want to build your own HTML/JavaScript web-app to control the Landroid, you can use the `roslibjs` library to send and receive topics directly to the ROSBridge websocket.
