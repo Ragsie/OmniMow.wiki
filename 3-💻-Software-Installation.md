@@ -1,19 +1,19 @@
 
-This guide will take you through setting up the software on the main brain (Raspberry Pi/Intel Mini PC) and flashing the microcontroller (ESP32).
+This guide walks you through setting up the host computer (Orange Pi / Raspberry Pi / Ubuntu Server) using the automated `host_setup.sh` script, flashing the ESP32 microcontrollers, and choosing between **Cloud Mode** or **Local Training Mode**.
 
-## 1. Host Preparation (Main Brain)
-Before running the Docker containers, the host machine needs to be debloated and configured to allow hardware passthrough for I2C and USB devices.
+---
 
-1. Install Ubuntu Server 24.04 LTS on your device.
-2. Connect via SSH and download the provisioning script:
+## 1. Automated Host Setup (`host_setup.sh`)
+
+The `host_setup.sh` script automates debloating, hardware permission configuration (NPU, Video, I2C, Serial), Docker setup, and dynamic networking/storage mounting.
+
+### Installation Steps
+
+1. Log into your host SBC via SSH.
+2. Clone your repository:
    ```bash
-   # 1. Clone the repository as a shallow copy (lightweight)
-   git clone --depth 1 https://github.com/Ragsie/worx-ros2-mower.git
-   cd worx-ros2-mower/system_setup
-
-   # 2. Run the script
-   chmod +x host_setup.sh
-   ./host_setup.sh
+   git clone [https://github.com/Ragsie/OpenMow-AI.git](https://github.com/Ragsie/OpenMow-AI.git)
+   cd OpenMow-AI/system_setup
    ```
 3. The system will automatically reboot when finished.
 
