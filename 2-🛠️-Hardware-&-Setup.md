@@ -27,6 +27,16 @@ Here is the complete overview of all components, controllers, and wiring used fo
 | **Logic** | Orange pi 5 pro 8gb | 1 | The central brain running ROS 2, Nav, video processing and yolo image recognition | [link](https://www.aliexpress.com/item/1005008607839499.html?spm=a2g0o.cart.0.0.9b1438daTc4EAE&mp=1&pdp_npi=6%40dis%21DKK%21DKK+2938.82%21DKK+1469.41%21%21DKK+1469.41%21%21%21%402103810f17865715723491939e0f7d%2112000045931321565%21ct%21DK%21753190223%21%211%210%21) |
 | **Tools / Test** | CP2102 USB-to-UART Adapter | 1 | Used for initial PC configuration of GPS and LoRa modules. | [Link](https://www.aliexpress.com/item/1005008880984585.html) |
 
+### Hardware Selection Notes
+
+1. Storage (SD Card Warning): An A2/U3 MicroSD card can be used for initial testing, but it is prone to I/O bottlenecks and filesystem corruption during sudden power cuts or heavy Docker/ROS 2 logging.
+
+2. Recommended Storage: An eMMC module or an M.2 SSD (NVMe or SATA) is strongly recommended for long-term stability and reliability. (if using SATA see [here]())
+
+3. Main Brain (SBC): The Orange Pi 5 Pro was selected due to its integrated M.2 slot and dedicated NPU for AI offloading.
+
+4. Architecture Alternative: A small Mini PC (e.g., Intel N100) or an SBC with integrated M.2 is preferred over a Raspberry Pi setup, as the Pi requires too many add-on HATs (for NVMe, CAN-bus, etc.), increasing wiring clutter and failure points.
+
 ---
 
 ## 2. System Diagrams
