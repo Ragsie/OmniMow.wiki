@@ -31,7 +31,7 @@ Here is the complete overview of all components, controllers, and wiring used fo
 
 1. Storage (SD Card Warning): An A2/U3 MicroSD card can be used for initial testing, but it is prone to I/O bottlenecks and filesystem corruption during sudden power cuts or heavy Docker/ROS 2 logging.
 
-2. Recommended Storage: An eMMC module or an M.2 SSD (NVMe or SATA) is strongly recommended for long-term stability and reliability. (if using SATA see [here]())
+2. Recommended Storage: An eMMC module or an M.2 SSD (NVMe or SATA) is strongly recommended for long-term stability and reliability. (if using SATA see [here](https://github.com/Ragsie/OpenMow-AI/wiki/3-%F0%9F%92%BB-Software-Installation#-booting-orange-pi-5-pro-from-an-m2-sata-ssd))
 
 3. Main Brain (SBC): The Orange Pi 5 Pro was selected due to its integrated M.2 slot and dedicated NPU for AI offloading.
 
