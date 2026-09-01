@@ -30,8 +30,8 @@ The `host_setup.sh` script automates debloating, hardware permission configurati
 1. Log into your host SBC via SSH.
 2. Clone your repository:
    ```bash
-   git clone [https://github.com/Ragsie/NexaMow-AI.git](https://github.com/Ragsie/NexaMow-AI.git)
-   cd NexaMow-AI/system_setup
+   git clone [https://github.com/Ragsie/NuroMow-AI.git](https://github.com/Ragsie/NuroMow-AI.git)
+   cd NuroMow-AI/system_setup
    ```
 3. run host_setup.sh
    ```bash
