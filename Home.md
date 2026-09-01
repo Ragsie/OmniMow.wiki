@@ -20,3 +20,18 @@ This project involves converting a robotic lawnmower into a fully autonomous, AI
 * **AI Vision (YOLO):** A USB webcam paired with a custom YOLO AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans, pets, and toys, halting the machine instantly.
 
 # DO NOT USE DEV OR TESTING/TRAINING BRANCHES!
+
+
+# Credits & Attributions 💖
+
+This project is built upon the incredible work of the open-source robotics and AI community. We would like to extend our deepest gratitude to the following projects and creators:
+
+### 🚜 Core Robotics & Control
+*   **[OpenMow](https://github.com/ClemensElflein/OpenMow) by Clemens Elflein:** For the foundational architecture, concepts, and pioneering work on open-source RTK robotic lawnmowers (licensed under GPL-3.0).
+*   **[ROS 2 (Robot Operating System)](https://www.ros.org/)**: The robust middleware framework that powers our entire message-passing and node architecture (licensed under Apache 2.0).
+*   **[micro-ROS](https://micro.ros.org/)**: For bringing ROS 2 seamlessly onto our ESP32 microcontroller (licensed under Apache 2.0).
+
+### 🧠 Artificial Intelligence & Vision
+*   **[YOLO26n-seg by Ultralytics](https://github.com/ultralytics/ultralytics)**: For the high-performance real-time segmentation and object detection model (licensed under AGPL-3.0).
+
+---
