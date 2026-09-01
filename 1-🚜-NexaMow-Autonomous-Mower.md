@@ -6,7 +6,6 @@ The robot uses RTK-GPS for navigation (Nav2), VESC motor controllers via CAN-bus
 **Key Technologies:**
 * **RTK-GPS:** Ensures millimeter-precise navigation via Nav2.
 * **VESC Motor Control:** Drives the propulsion via CAN-bus.
-* **ToF (Time-of-Flight) Sensors:** Handles near-field obstacle avoidance.
 * **AI Vision (YOLO26):** A USB webcam paired with a YOLO26 AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans and pets (e.g., the dog or the outdoor cats) and halts the machine instantly.
 
 ### 1.1 Hardware Stack
