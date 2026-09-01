@@ -35,3 +35,4 @@ This project is built upon the incredible work of the open-source robotics and A
 *   **[YOLO26n-seg by Ultralytics](https://github.com/ultralytics/ultralytics)**: For the high-performance real-time segmentation and object detection model (licensed under AGPL-3.0).
 
 ---
+If you like this project and want to support its development, donations are welcome! However, please note that this project is, and will always remain, **100% free and open-source** under the **GNU GPLv3 License** in accordance with the licenses of our upstream dependencies.
