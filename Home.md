@@ -1,12 +1,12 @@
 
-# 🚜 OpenMow AI - Project Wiki
+# 🚜 NexaMow AI - Project Wiki
 
-Welcome to the official wiki for **OpenMow AI**. This documentation covers the architecture, hardware, current status, roadmap, and codebase for converting a robotic lawnmower into an autonomous ROS 2-based robot.
+Welcome to the official wiki for **NexaMow AI**. This documentation covers the architecture, hardware, current status, roadmap, and codebase for converting a robotic lawnmower into an autonomous ROS 2-based robot.
 
 [![Status: ALPHA](https://img.shields.io/badge/Status-ALPHA-red.svg)](#) [![Build Worx Mower Containers](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/docker_build.yml/badge.svg)](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/docker_build.yml) [![ROS 2](https://img.shields.io/badge/ROS_2-Humble-blue?logo=ros)](https://docs.ros.org/en/humble/index.html) [![CI Pipeline](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/code_check.yml/badge.svg)](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/code_check.yml) [![Docker YOLO](https://img.shields.io/docker/pulls/ragsie/worx-yolo-safety?logo=docker&label=YOLO)](https://hub.docker.com/r/ragsie/worx-yolo-safety) [![Docker ROSBridge](https://img.shields.io/docker/pulls/ragsie/worx-rosbridge?logo=docker&label=ROSBridge)](https://hub.docker.com/r/ragsie/worx-rosbridge) [![Docker ToF](https://img.shields.io/docker/pulls/ragsie/worx-tof-sensors?logo=docker&label=ToF)](https://hub.docker.com/r/ragsie/worx-tof-sensors)
 
 
-📱 **Looking for the mobile app?** Check out the official [OpenMow AI App repository](https://github.com/Ragsie/OpenMow-AI_app) to control and monitor your mower in real-time.
+📱 **Looking for the mobile app?** Check out the official [NexaMow AI App repository](https://github.com/Ragsie/NexaMow-AI_app) to control and monitor your mower in real-time.
 
 ---
 
@@ -16,7 +16,6 @@ This project involves converting a robotic lawnmower into a fully autonomous, AI
 **Key Technologies:**
 * **RTK-GPS:** Ensures millimeter-precise navigation via Nav2.
 * **VESC Motor Control:** Drives the propulsion via CAN-bus.
-* **ToF (Time-of-Flight) Sensors:** Handles near-field obstacle avoidance.
 * **AI Vision (YOLO):** A USB webcam paired with a custom YOLO AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans, pets, and toys, halting the machine instantly.
 
 # DO NOT USE DEV OR TESTING/TRAINING BRANCHES!
@@ -28,7 +27,7 @@ This project involves converting a robotic lawnmower into a fully autonomous, AI
 This project is built upon the fantastic work of the open-source community, but with a completely unique hardware philosophy.
 
 ### 🔌 Hardware Philosophy: 100% Off-The-Shelf (DIY)
-While the original OpenMow project by Clemens Elflein is primarily designed to run on his custom, proprietary replacement motherboards, **this AI project is built 100% on standardized, off-the-shelf (OTS) components**. 
+While the original NexaMow project by Clemens Elflein is primarily designed to run on his custom, proprietary replacement motherboards, **this AI project is built 100% on standardized, off-the-shelf (OTS) components**. 
 
 the plan is to strip all the original electronics from a Worx lawnmower chassis and rebuilt it completely from scratch using:
 *   **Orange Pi 5 Ultra** (Main computer with hardware NPU acceleration)
