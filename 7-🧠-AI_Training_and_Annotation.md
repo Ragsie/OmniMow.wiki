@@ -1,7 +1,7 @@
 # 🧠 AI Vision: Annotation & Training Guide
 
 **💡 IMPORTANT NOTE:** You do **not** strictly need to set up this training pipeline yourself! 
-I will continuously train and upload fresh, improved versions of the YOLO weights to the repository as the project evolves. You can simply download the latest `.rknn` / `.onnx` models from the releases page and drop them onto your mower. 
+I will continuously train and upload fresh, improved versions of the YOLO weights to the repository as the project evolves. You can simply download the latest `.onnx` models from the releases page and drop them onto your mower. 
 
 However, if you want to contribute, have specific obstacles in your garden (like a unique type of toy or a specific breed of pet), or just want to learn how the NuroMow AI Active Learning Loop works, this guide is for you.
 
@@ -25,8 +25,8 @@ NuroMow AI looks at the world from a bumper-level perspective (approx. 15 cm off
         ▼ (Server Script)
 [ Grounded-SAM Auto-Annotation / Label Studio ]
         │
-        ▼ (YOLOv8/11 / YOLO26 Training)
-[ RKNN Converter (NPU ONNX -> .rknn) ]
+        ▼ (YOLO26 Training)
+[ Converter (PT ->  ONNX]
         │
         ▼ (Deploy to Mower)
 [ NuroMow AI Stereo Node ]
@@ -36,7 +36,7 @@ NuroMow AI looks at the world from a bumper-level perspective (approx. 15 cm off
 ## 2. Our Custom Classes
 When fine-tuning the model, we replace the standard 80-class COCO head with our own specific garden classes[cite: 4]. The current NuroMow AI dataset uses the following mapping:
 
-* `0`: dog
+* `0`: animal
 * `1`: grass
 * `2`: pavement
 * `3`: poo
@@ -49,7 +49,7 @@ When fine-tuning the model, we replace the standard 80-class COCO head with our 
 ## 3. The `mlops_master.py` Script
 To run this pipeline yourself, you need a machine with a dedicated GPU (Nvidia) and Docker installed. 
 
-This script acts as the "Master Brain". It handles folder creation, `classes.txt` synchronization for your annotation tool, Grounded-SAM auto-annotation, YOLOv8/v11 training, and `.rknn` NPU compilation[cite: 1].
+This script acts as the "Master Brain". It handles folder creation, `classes.txt` synchronization for your annotation tool, Grounded-SAM auto-annotation, YOLO26n-seg training, and `.onnx` NPU compilation[cite: 1].
 
 **Create the script:**
 ```bash
@@ -85,6 +85,4 @@ from ultralytics import YOLO
 model = YOLO("NuroMow_custom.pt")
 model.export(format="onnx")
 ```
-2. Convert the ONNX model to RKNN using the rknn-toolkit2 on your PC.
-
-3. Copy the compiled .rknn file to the mower's model directory.
+3. Copy the compiled .onnx file to the mower's model directory.
