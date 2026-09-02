@@ -20,11 +20,11 @@ Here is the complete overview of all components, controllers, and wiring used fo
 | **Cables & Plugs** | XT60 + 12-14 AWG Silicone Wire | 1 | High-current power distribution from battery to motors. | - |
 | **Cables & Plugs** | Dupont / JST Wires (24-26 AWG) | 1 | Signal lines and data connections (UART, TX/RX, I2C). | - |
 | **Enclosure** | IP65/IP67 Plastic Junction Box | 1 | Waterproof housing for the outdoor base station electronics. | - |
-| **Navigation** | GXIVISION stereo depth camera | 1 | Camera module used for visual navigation/obstacle detection. | [Link](https://www.aliexpress.com/item/1005004587961991.html?spm=a2g0o.cart.0.0.9b1438daTc4EAE&mp=1&pdp_npi=6%40dis%21DKK%21DKK+359.31%21DKK+305.41%21%21DKK+305.41%21%21%21%402103810f17865715723491939e0f7d%2112000029735100185%21ct%21DK%21753190223%21%211%210%21) |
+| **Navigation** | 8MP IMX219 Binocular Camera | 1 | Camera module used for visual navigation/obstacle detection. | [Link](https://www.aliexpress.com/item/1005006368329357.html?spm=a2g0o.order_list.order_list_main.10.59e71802k666IK) |
 | **Navigation** | BNO085 IMU | 1 | 9-axis motion sensor for accurate heading and odometry. | [Link](https://www.aliexpress.com/item/1005008036466921.html) |
 | **Logic** | ESP32 Microcontroller | 2 | Low-level hardware controller (VESC communication & sensors). | [Link](https://www.aliexpress.com/item/1005009127564554.html) |
 | **Logic** | SN65HVD230 CAN Communication Module | 3 | ESP TWAI Can bus converter. | [Link](https://www.aliexpress.com/item/1005009260778505.html) |
-| **Logic** | Orange pi 5 pro 8gb | 1 | The central brain running ROS 2, Nav, video processing and yolo image recognition | [link](https://www.aliexpress.com/item/1005008607839499.html?spm=a2g0o.cart.0.0.9b1438daTc4EAE&mp=1&pdp_npi=6%40dis%21DKK%21DKK+2938.82%21DKK+1469.41%21%21DKK+1469.41%21%21%21%402103810f17865715723491939e0f7d%2112000045931321565%21ct%21DK%21753190223%21%211%210%21) |
+| **Logic** | Radxa Dragon Q6A | 1 | The central brain running ROS 2, Nav, video processing and yolo image recognition | [link](https://www.aliexpress.com/item/1005010224206962.html?spm=a2g0o.order_list.order_list_main.5.59e71802k666IK) |
 | **Tools / Test** | CP2102 USB-to-UART Adapter | 1 | Used for initial PC configuration of GPS and LoRa modules. | [Link](https://www.aliexpress.com/item/1005008880984585.html) |
 
 ### Hardware Selection Notes
@@ -33,7 +33,7 @@ Here is the complete overview of all components, controllers, and wiring used fo
 
 2. Recommended Storage: An eMMC module strongly recommended for long-term stability and reliability.
 
-3. Main Brain (SBC): The Orange Pi 5 Pro was selected due to its integrated M.2 slot and dedicated NPU for AI offloading.
+3. Main Brain (SBC): The Radxa Dragon Q6A was selected due to its integrated M.2 slot and dedicated NPU for AI offloading.
 
 4. Architecture Alternative: A small Mini PC (e.g., Intel N100) or an SBC with integrated M.2 is preferred over a Raspberry Pi setup, as the Pi requires too many add-on HATs (for NVMe, CAN-bus, etc.), increasing wiring clutter and failure points.
 
@@ -63,10 +63,10 @@ Here is the complete overview of all components, controllers, and wiring used fo
                                         ▼                         ┌───────┴───────┐
                               [ Autoro Single ESC ]               ▼               ▼
                               (Mower Motor)               [ Mini560 Pro ]  [ Mini560 Pro ]
-                                                           (For Pi 4B)     (Electronics)
+                                                           (For Radxa Dragon Q6A)     (Electronics)
                                                                   │               │
                                                                   ▼               ▼
-                                                          [ Pi 4B (5V) ]   [ ESP32/Sens ]
+                                                          [ Radxa Dragon Q6A (5V) ]   [ ESP32/Sens ]
 ```
 
 ### 🔀 Data & Signal Flow
@@ -88,7 +88,7 @@ Here is the complete overview of all components, controllers, and wiring used fo
                                        │                                          │
                                   (USB / NMEA)                                    │
                                        ▼                                          │
- [ Pi Camera IMX219 ] ──(CSI Cable)──> [ Raspberry Pi 4B ] <──────────────────────┘
+ [ Camera IMX219 ] ──(CSI Cable)──> [ Radxa Dragon Q6A ] <──────────────────────┘
  [ BNO085 IMU ] ───────(I2C - Pin 3,5)─>   (ROS 2 / Nav2)
  [ 2x VL53L5X ToF ] ───(I2C + XSHUT)──>      │
                                              │ (USB Serial - micro-ROS @ 921600 baud)
@@ -114,6 +114,6 @@ Here is the complete overview of all components, controllers, and wiring used fo
 *   `ESP32 GPIO 4`-> `Transceiver RX`
 *   `Transceiver CAN H & L` -> `VESC 1` -> `VESC 2` *(Daisy chained)*
 
-### Orange Pi 5 Pro to USB Devices
-*   `GXIVISION Stereo Camera` -> `USB 3.0 Port`
+### Radxa Dragon Q6A to USB Devices
+*   `8MP IMX219 Binocular Camera` -> `MIPI CSI`
 *   `ESP32` -> `USB 2.0 Port`
