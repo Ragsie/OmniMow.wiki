@@ -20,7 +20,7 @@ The robot uses RTK-GPS for navigation (Nav2), VESC motor controllers via CAN-bus
 ## 2. Current Status (What is Workingish)
 1.  **Host OS:** The Radxa Dragon Q6A Ubuntu server is debloated. Docker is configured with NPU (`/dev/rknn`) and Video (`/dev/video*`) passthrough permissions.
 2.  **Docker Infrastructure:** The entire ROS 2 environment runs in Docker Compose using `network_mode: "host"`. An automated CI/CD pipeline is set up via GitHub Actions to build ARM64 containers.
-3.  **Stereo Vision & NPU YOLO Node:** A unified Python node that reads side-by-side frames from the stereo camera. It calculates depth mapping (OpenCV StereoSGBM) and runs a `.rknn` converted YOLO model using the Radxa Dragon Q6A's NPU via `rknnlite`. It triggers `/e_stop` if an object is too close or if a dangerous class (pets/humans) is detected.
+3.  **Stereo Vision & NPU YOLO Node:** A unified Python node that reads side-by-side frames from the stereo camera. It calculates depth mapping (OpenCV StereoSGBM) and runs a `.onnx` converted YOLO model using the Radxa Dragon Q6A's NPU. It triggers `/e_stop` if an object is too close or if a dangerous class (pets/humans) is detected.
 4.  **Micro-ROS ESP32 Logic:** The C++ code (PlatformIO) listens to drive commands (`/cmd_vel`) and E-stops (`/e_stop`). It features a hardware interrupt for the bumper, an "Anti-Lawn-Tearing" filter, and dynamic kinematic updates via `/robot_config`.
 
 ---
@@ -46,7 +46,7 @@ Before the robot is fully operational on the lawn, the following tasks must be c
 
 ### 3.5 Model Conversion (Crucial Next Step)
 *   **Task:** The Radxa Dragon Q6A NPU cannot run native PyTorch (`.pt`) models. 
-*   **Action:** Install the `rknn-toolkit2` on a desktop PC (Linux/Windows WSL), convert the trained `yolo26n.pt` model to `yolo26n.rknn`, and place it in the `stereo_vision_node` directory.
+*   **Action:** on a desktop PC (Linux/Windows WSL), convert the trained `yolo26n.pt` model to `yolo26n.onnx`, and place it in the `stereo_vision_node` directory.
 
 ## 4. ROSBridge & Control Apps (Web UI)
 The `worx-rosbridge` Docker container acts as a WebSocket server (running on port `9090` by default). This allows external applications, smartphones, and web browsers to communicate securely with the ROS 2 network on the mower.
