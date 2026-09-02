@@ -1,22 +1,22 @@
 
-This guide walks you through setting up the host computer (Orange Pi / Raspberry Pi / Ubuntu Server) using the automated `host_setup.sh` script, flashing the ESP32 microcontrollers, and choosing between **Cloud Mode** or **Local Training Mode**.
+This guide walks you through setting up the host computer (Radxa Dragon Q6A / Ubuntu Server) using the automated `host_setup.sh` script, flashing the ESP32 microcontrollers, and choosing between **Cloud Mode** or **Local Training Mode**.
 
 ---
 
-## 🚀 Booting Orange Pi 5 Pro from an M.2 SATA SSD
+## 🚀 Booting Radxa Dragon Q6A from an M.2 SATA SSD
 
-This guide provides a complete, step-by-step process for configuring your Orange Pi 5 Pro to run its operating system from an M.2 SATA SSD.
+This guide provides a complete, step-by-step process for configuring your Radxa Dragon Q6A to run its operating system from an M.2 SATA SSD.
 
-### ⚠️ Important Hardware Notice for Orange Pi 5 Pro
-Unlike some other Orange Pi models, the **Orange Pi 5 Pro does not come with a pre-installed SPI Flash chip by default**. 
+### ⚠️ Important Hardware Notice for Radxa Dragon Q6A
+Unlike some other Radxa Dragon Q6A models, the **Radxa Dragon Q6A does not come with a pre-installed SPI Flash chip by default**. 
 This means the board cannot boot entirely from the M.2 slot on its own. **You will always need a MicroSD card (or eMMC module) installed to hold the bootloader (`/boot`).** However, the entire Root File System (the OS, your apps, and your data) will run from the blazing-fast M.2 SATA SSD.
 
 ### 🛠️ Prerequisites
-*   **Orange Pi 5 Pro** board.
+*   **Radxa Dragon Q6A** board.
 *   **M.2 SATA SSD** (Ensure it is a SATA drive. The M-Key slot supports both NVMe and SATA, but this guide focuses on SATA).
 *   **MicroSD Card** (8GB or larger) for the bootloader.
 *   **Power Supply** (5V/5A USB-C is highly recommended).
-*   Your preferred OS Image (e.g., [Armbian](https://www.armbian.com/orangepi-5-pro/) or [Joshua Riek's Ubuntu for Rockchip](https://github.com/Joshua-Riek/ubuntu-rockchip)).
+*   Your preferred OS Image (e.g., (https://radxa.com/products/dragon/q6a/#downloads), Official Ubuntu Server 24.04 LTS or newer
 *   A PC with [BalenaEtcher](https://balena.io/etcher) or [Rufus](https://rufus.ie/) installed.
 
 ---
