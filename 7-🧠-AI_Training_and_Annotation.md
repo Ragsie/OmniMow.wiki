@@ -76,7 +76,7 @@ Navigate to http://localhost:8080.
 
 3. Export completed bounding boxes in YOLO Format.
 
-## 6. Exporting & Converting to RKNN (NPU) (only if using orange pi npu chip)
+## 6. Exporting & Converting to onnx (NPU) (only if using Radxa Dragon Q6A npu chip)
 After training the model on your PC/Server with PyTorch/Ultralytics:
 
 1. Export model to ONNX with python:
