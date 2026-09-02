@@ -19,7 +19,7 @@ Generated automatically by `host_setup.sh`:
 * **[host_setup.sh](https://github.com/Ragsie/OpenMow-AI/blob/main/system_setup/host_setup.sh)**
   * *Description:* Run this script once on a fresh Ubuntu 24.04 machine. It debloats the system, enables I2C/SPI hardware, installs Docker, pulls the containers, and sets up Portainer.
 * **[docker-compose.yml](../blob/main/system_setup/docker-compose.yml)**
-  * *Description:* Runs on the main brain (Raspberry Pi/Intel/orange pi). Pulls the pre-built images (YOLO, ROSbridge, Micro-ROS) and runs them all efficiently via `network_mode: "host"`.
+  * *Description:* Runs on the main brain (Radxa Dragon Q6A/Intel). Pulls the pre-built images (YOLO, ROSbridge, Micro-ROS) and runs them all efficiently via `network_mode: "host"`.
 
 ## 2. AI & Safety (YOLO)
 * **[stereo_vision_node/Dockerfile](../blob/main/stereo_vision_node/Dockerfile)** - This image is uniquely configured to force the CPU version of PyTorch and headless OpenCV, reducing the image size from 35GB down to ~2GB.
