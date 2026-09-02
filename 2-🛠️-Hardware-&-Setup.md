@@ -60,12 +60,12 @@ Here is the complete overview of all components, controllers, and wiring used fo
       ▼                                 ▼                                 ▼
  [ Autoro Dual ESC ]          [ Automotive Relay / E-Stop ]     [ Optional 3A-5A Fuse ]
  (Drive Motors L + R)                   │                                 │
-                                        ▼                         ┌───────┴───────┐
-                              [ Autoro Single ESC ]               ▼               ▼
-                              (Mower Motor)               [ Mini560 Pro ]  [ Mini560 Pro ]
+                                        ▼                         ┌───────┴──────────────┐
+                              [ Autoro Single ESC ]               ▼                      ▼
+                              (Mower Motor)               [ 5vdc converter ]       [ 5vdc converter ]
                                                            (For Radxa Dragon Q6A)     (Electronics)
-                                                                  │               │
-                                                                  ▼               ▼
+                                                                  │                      │
+                                                                  ▼                      ▼
                                                           [ Radxa Dragon Q6A (5V) ]   [ ESP32/Sens ]
 ```
 
