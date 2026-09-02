@@ -7,16 +7,15 @@ This guide walks you through setting up the host computer (Radxa Dragon Q6A / Ub
 
 This guide provides a complete, step-by-step process for configuring your Radxa Dragon Q6A to run its operating system from an M.2 SATA SSD.
 
-### ⚠️ Important Hardware Notice for Radxa Dragon Q6A
-Unlike some other Radxa Dragon Q6A models, the **Radxa Dragon Q6A does not come with a pre-installed SPI Flash chip by default**. 
-This means the board cannot boot entirely from the M.2 slot on its own. **You will always need a MicroSD card (or eMMC module) installed to hold the bootloader (`/boot`).** However, the entire Root File System (the OS, your apps, and your data) will run from the blazing-fast M.2 SATA SSD.
+### ⚠️ Important Software Notice for Radxa Dragon Q6A
+This Build will only be tested on ubuntu server 24.04 and newer
 
 ### 🛠️ Prerequisites
 *   **Radxa Dragon Q6A** board.
 *   **M.2 SATA SSD** (Ensure it is a SATA drive. The M-Key slot supports both NVMe and SATA, but this guide focuses on SATA).
 *   **MicroSD Card** (8GB or larger) for the bootloader.
 *   **Power Supply** (5V/5A USB-C is highly recommended).
-*   Your preferred OS Image (e.g., (https://radxa.com/products/dragon/q6a/#downloads), Official Ubuntu Server 24.04 LTS or newer
+*   Your preferred OS Image (e.g., [Radxa OS](https://radxa.com/products/dragon/q6a/#downloads), Official Ubuntu Server 24.04 LTS or newer
 *   A PC with [BalenaEtcher](https://balena.io/etcher) or [Rufus](https://rufus.ie/) installed.
 
 ---
