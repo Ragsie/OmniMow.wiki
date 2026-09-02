@@ -1,12 +1,10 @@
 
-# 🚜 NuroMow AI - Project Wiki
+# 🚜 OmniMow - Project Wiki
 
-Welcome to the official wiki for **NuroMow AI**. This documentation covers the architecture, hardware, current status, roadmap, and codebase for converting a robotic lawnmower into an autonomous ROS 2-based robot.
-
-[![Status: ALPHA](https://img.shields.io/badge/Status-ALPHA-red.svg)](#) [![Build Worx Mower Containers](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/docker_build.yml/badge.svg)](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/docker_build.yml) [![ROS 2](https://img.shields.io/badge/ROS_2-Humble-blue?logo=ros)](https://docs.ros.org/en/humble/index.html) [![CI Pipeline](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/code_check.yml/badge.svg)](https://github.com/Ragsie/worx-ros2-mower/actions/workflows/code_check.yml) [![Docker YOLO](https://img.shields.io/docker/pulls/ragsie/worx-yolo-safety?logo=docker&label=YOLO)](https://hub.docker.com/r/ragsie/worx-yolo-safety) [![Docker ROSBridge](https://img.shields.io/docker/pulls/ragsie/worx-rosbridge?logo=docker&label=ROSBridge)](https://hub.docker.com/r/ragsie/worx-rosbridge) [![Docker ToF](https://img.shields.io/docker/pulls/ragsie/worx-tof-sensors?logo=docker&label=ToF)](https://hub.docker.com/r/ragsie/worx-tof-sensors)
+Welcome to the official wiki for **OmniMow**. This documentation covers the architecture, hardware, current status, roadmap, and codebase for converting a robotic lawnmower into an autonomous ROS 2-based robot.
 
 
-📱 **Looking for the mobile app?** Check out the official [NuroMow AI App repository](https://github.com/Ragsie/NuroMow-AI_app) to control and monitor your mower in real-time.
+📱 **Looking for the mobile app?** Check out the official [OmniMow App repository](https://github.com/Ragsie/OmniMow_App) to control and monitor your mower in real-time.
 
 ---
 
@@ -41,7 +39,7 @@ This makes our hardware platform extremely inexpensive, highly accessible, and c
 Although the hardware architecture is OFF the shelf components, I would like to send a huge thank you to the projects that have inspired us and provided the software building blocks we use under the hood:
 
 *   **[OpenMower](https://github.com/ClemensElflein/OpenMower) by Clemens Elflein:** For the pioneering concept of converting Worx chassises into RTK-guided ROS robots (licensed under GPL-3.0)
-*   **[YOLO26n-seg by Ultralytics](https://github.com/ultralytics/ultralytics):** For the lightning-fast AI segmentation system running locally on the NPU (licensed under AGPL-3.0)
+*   **[YOLO26n-seg by Ultralytics](https://github.com/ultralytics):** For the lightning-fast AI segmentation system running locally on the NPU (licensed under AGPL-3.0)
 *   **[ROS 2 (Robot Operating System)](https://www.ros.org/):** The robust middleware framework driving our entire messaging and node architecture (licensed under Apache 2.0) 
 *   **[micro-ROS](https://micro.ros.org/):** For bringing ROS 2 seamlessly onto our ESP32 microcontroller (licensed under Apache 2.0)
 
