@@ -3,12 +3,12 @@
 **💡 IMPORTANT NOTE:** You do **not** strictly need to set up this training pipeline yourself! 
 I will continuously train and upload fresh, improved versions of the YOLO weights to the repository as the project evolves. You can simply download the latest `.onnx` models from the releases page and drop them onto your mower. 
 
-However, if you want to contribute, have specific obstacles in your garden (like a unique type of toy or a specific breed of pet), or just want to learn how the NuroMow AI Active Learning Loop works, this guide is for you.
+However, if you want to contribute, have specific obstacles in your garden (like a unique type of toy or a specific breed of pet), or just want to learn how the OmniMow Active Learning Loop works, this guide is for you.
 
 ---
 
 ## 1. The Active Learning Pipeline (Overview)
-NuroMow AI looks at the world from a bumper-level perspective (approx. 15 cm off the ground). Standard AI models trained on internet photos often fail at this angle. To solve this, we use a custom **Human-in-the-Loop MLOps pipeline** powered by Grounded-SAM (Grounding DINO + Segment Anything)[cite: 1].
+OmniMow looks at the world from a bumper-level perspective (approx. 15 cm off the ground). Standard AI models trained on internet photos often fail at this angle. To solve this, we use a custom **Human-in-the-Loop MLOps pipeline** powered by Grounded-SAM (Grounding DINO + Segment Anything)[cite: 1].
 
 **How the loop works:**
 1. **Doubt:** While mowing, if the YOLO model encounters an object with low confidence, the mower saves the image and uploads it to an `incoming_raw/` directory on a local server[cite: 1].
@@ -29,12 +29,12 @@ NuroMow AI looks at the world from a bumper-level perspective (approx. 15 cm off
 [ Converter (PT ->  ONNX]
         │
         ▼ (Deploy to Mower)
-[ NuroMow AI Stereo Node ]
+[ OmniMow Stereo Node ]
 
 ---
 
 ## 2. Our Custom Classes
-When fine-tuning the model, we replace the standard 80-class COCO head with our own specific garden classes[cite: 4]. The current NuroMow AI dataset uses the following mapping:
+When fine-tuning the model, we replace the standard 80-class COCO head with our own specific garden classes[cite: 4]. The current OmniMow dataset uses the following mapping:
 
 * `0`: animal
 * `1`: grass
@@ -82,7 +82,7 @@ After training the model on your PC/Server with PyTorch/Ultralytics:
 1. Export model to ONNX with python:
 ```python
 from ultralytics import YOLO
-model = YOLO("NuroMow_custom.pt")
+model = YOLO("OmniMow_custom.pt")
 model.export(format="onnx")
 ```
 3. Copy the compiled .onnx file to the mower's model directory.
