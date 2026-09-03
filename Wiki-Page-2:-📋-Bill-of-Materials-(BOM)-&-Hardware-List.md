@@ -1,8 +1,6 @@
-For at sikre en succesfuld replikering eller opgradering af OmniMow-robotten, er her den komplette, detaljerede og professionelle **Bill of Materials (BOM)** over samtlige anvendte hardwarekomponenter
-
 ## 1. Hardware & Components (Bill of Materials)
+To reproduce the OmniMow platform, the following standardized, off-the-shelf industrial and hobbyist components are utilized:
 *(PARTS LIST IS NOT FINAL!)*
-
 | Category | Component / Model | Qty | Purpose in Project | Link |
 | :--- | :--- | :---: | :---: | :--- |
 | **GNSS / RTK** | Quectel LC29H(BS) | 1 | Fixed base station module (generates RTCM3). | [Link](https://www.aliexpress.com/item/1005009996916880.html) |
