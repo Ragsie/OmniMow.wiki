@@ -12,7 +12,7 @@ Here is the complete overview of all components, controllers, and wiring used fo
 | **Communication** | EBYTE E32-900T20D-V8 | 2 | LoRa Transceiver (868/915 MHz transparent UART link). | [Link](https://www.aliexpress.com/item/1005001781777362.html) |
 | **Motor Control** | Autoro Single ESC V6.7 BLDC FOC | 1 | Controls the mower motor. | [Link](https://www.aliexpress.com/item/1005012438738094.html) |
 | **Motor Control** | Autoro Dual ESC V6.7 BLDC FOC | 1 | Controls the wheels motors. | [Link](https://www.aliexpress.com/item/1005010188792018.html) |
-| **Power & Logic** | PLR Mini560 / Pro | 2 | Steps down battery voltage (18-28V) to clean 5V/3.3V. | [Link](https://www.aliexpress.com/item/1005005986412127.html) |
+| **Power & Logic** | DC/DC 5v converter | 3 | Steps down battery voltage (12-28V) to clean 5V/3.3V. | [Link](https://www.aliexpress.com/item/1005005986412127.html) |
 | **Power & Logic** | 230V to 5V USB Power Supply | 1 | Permanent power supply for the indoor base station. | - |
 | **Power** | YOUME 5200mAh LiPo 5S 18,5V XT60 | 1 | Main battery power for the robot. | [Link](https://www.aliexpress.com/item/1005009973865436.html) |
 | **Power & Logic** | Daly Smart BMS 60A | 1 | Battery Management System for safe charging/discharging. | [Link](https://www.aliexpress.com/item/1005010106629071.html) |
