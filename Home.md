@@ -1,48 +1,14 @@
+# 📖 OmniMow Developer Wiki
 
-# 🚜 OmniMow - Project Wiki
-
-Welcome to the official wiki for **OmniMow**. This documentation covers the architecture, hardware, current status, roadmap, and codebase for converting a robotic lawnmower into an autonomous ROS 2-based robot.
-
-
-📱 **Looking for the mobile app?** Check out the official [OmniMow App repository](https://github.com/Ragsie/OmniMow_App) to control and monitor your mower in real-time.
+Velkommen til den officielle **OmniMow Developer Wiki**. Dette er den ultimative, dybdegående tekniske referencebog for hele OmniMow-robotplatformen. Wiki'en er opdelt i 7 logiske, professionelle moduler, der dækker alle aspekter af robotten – lige fra råt strømlayout og asynkron mikrocontroller-firmware til banebrydende Qualcomm NPU-acceleration og paralleliserede CI/CD-pipelines.
 
 ---
 
-## 1. Project Overview & Architecture
-This project involves converting a robotic lawnmower into a fully autonomous, AI-driven robot. The original proprietary control board has been bypassed, and the robot is now driven by an advanced ROS 2 (Humble/Jazzy) network running 100% containerized via Docker.
-
-**Key Technologies:**
-* **RTK-GPS:** Ensures millimeter-precise navigation via Nav2.
-* **VESC Motor Control:** Drives the propulsion via CAN-bus.
-* **AI Vision (YOLO):** A USB webcam paired with a custom YOLO AI model provides real-time emergency stops (E-stop). The model recognizes hazards like humans, pets, and toys, halting the machine instantly.
-
-# DO NOT USE DEV OR TESTING/TRAINING BRANCHES!
-
----
-
-# License, Credits & Inspiration 🛠️
-
-This project is built upon the fantastic work of the open-source community, but with a completely unique hardware philosophy.
-
-### 🔌 Hardware Philosophy: 100% Off-The-Shelf (DIY)
-While the original OpenMower project by Clemens Elflein is primarily designed to run on his custom, proprietary replacement motherboards, **this AI project is built 100% on standardized, off-the-shelf (OTS) components**. 
-
-the plan is to strip all the original electronics from a Worx lawnmower chassis and rebuilt it completely from scratch using:
-*   **Radxa Dragon Q6A** (Main computer with hardware NPU acceleration)
-*   **ESP32** & **Autoro VESC 6.7 ESCs** (Drive and cutter motor control) 
-*   **Quectel LC29H** (Budget-friendly, millimeter-precise RTK-GNSS) 
-*   **GXIVISION 3D Stereo USB Camera** (Real-time AI vision and e-stop) 
-
-This makes our hardware platform extremely inexpensive, highly accessible, and completely independent of proprietary hardware manufacturers!
-
-### 🤝 Acknowledgement of Software & Concepts
-Although the hardware architecture is OFF the shelf components, I would like to send a huge thank you to the projects that have inspired us and provided the software building blocks we use under the hood:
-
-*   **[OpenMower](https://github.com/ClemensElflein/OpenMower) by Clemens Elflein:** For the pioneering concept of converting Worx chassises into RTK-guided ROS robots (licensed under GPL-3.0)
-*   **[YOLO26n-seg by Ultralytics](https://github.com/ultralytics):** For the lightning-fast AI segmentation system running locally on the NPU (licensed under AGPL-3.0)
-*   **[ROS 2 (Robot Operating System)](https://www.ros.org/):** The robust middleware framework driving our entire messaging and node architecture (licensed under Apache 2.0) 
-*   **[micro-ROS](https://micro.ros.org/):** For bringing ROS 2 seamlessly onto our ESP32 microcontroller (licensed under Apache 2.0)
-
----
-
-If you like this project and want to support its development, donations are welcome! However, please note that this project is, and will always remain, **100% free and open-source** under the **GNU GPLv3 License** in accordance with the licenses of our upstream dependencies.
+## 🗺️ Oversigt over Wiki-Sider
+1. [**Wiki Side 1: 🚀 Introduktion & Systemarkitektur**](#wiki-side-1--introduktion--systemarkitektur)
+2. [**Wiki Side 2: ⚡ Strømstyring & Daly BMS UART-Driver**](#wiki-side-2--strømstyring--daly-bms-uart-driver)
+3. [**Wiki Side 3: 👁️ AI-Syn, Dybdehjerne & Native Qualcomm DLC**](#wiki-side-3--ai-syn-dybdehjerne--native-qualcomm-dlc)
+4. [**Wiki Side 4: 🔄 MLOps & Den Selvlærende Pipeline**](#wiki-side-4--mlops--den-selvlærende-pipeline)
+5. [**Wiki Side 5: 🦾 ESP32 Firmware & Autonom 2-trins Docking**](#wiki-side-5--esp32-firmware--autonom-2-trins-docking)
+6. [**Wiki Side 6: 🧭 Nav2 Costmaps & Have-navigation**](#wiki-side-6--nav2-costmaps--have-navigation)
+7. [**Wiki Side 7: 🛠️ CI/CD Pipelines & Fejlfindings-historik**](#wiki-side-7--cicd-pipelines--fejlfindings-historik)
