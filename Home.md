@@ -1,19 +1,17 @@
-# 📖 OmniMow Developer Wiki (v2)
+# 📖 OmniMow Developer Wiki - Complete System, Hardware/Software Setup & Private Home AI Trainer
 
-Velkommen til den officielle, opdaterede **OmniMow Developer Wiki (v2)**. Dette er det ultimative, dybdegående tekniske opslagsværk for hele OmniMow-robotplatformen [cite: 1, 2]. Dette dokument fungerer som en komplet referencehåndbog, der dækker alle aspekter af robotten – lige fra råt strømlayout, den detaljerede hardware-stykliste (BOM) og asynkron mikrocontroller-firmware, til det avancerede Qualcomm NPU-accelererede stereovision-syn, den automatiserede TrueNAS MLOps-pipeline samt paralleliserede, fejlsikrede GitHub Actions CI/CD-pipelines [cite: 12, 13, 17, 18].
-
----
-
-## 🗺️ Oversigt over Wiki-Sider
-1. [**Wiki Side 1: 🚀 Introduktion & Systemarkitektur**](#wiki-side-1--introduktion--systemarkitektur)
-2. [**Wiki Side 2: 📋 Hardwarekomponenter & Stykliste (BOM)**](#wiki-side-2--hardwarekomponenter--stykliste-bom)
-3. [**Wiki Side 3: ⚡ Strømstyring & Daly BMS UART-Driver**](#wiki-side-3--strømstyring--daly-bms-uart-driver)
-4. [**Wiki Side 4: 👁️ AI-Syn, Dybdehjerne & Native Qualcomm DLC**](#wiki-side-4--ai-syn-dybdehjerne--native-qualcomm-dlc)
-5. [**Wiki Side 5: 🔄 MLOps & Den Selvlærende Pipeline**](#wiki-side-5--mlops--den-selvlærende-pipeline)
-6. [**Wiki Side 6: 🦾 ESP32 Firmware & Autonom 2-trins Docking**](#wiki-side-6--esp32-firmware--autonom-2-trins-docking)
-7. [**Wiki Side 7: 🧭 Nav2 Costmaps & Have-navigation**](#wiki-side-7--nav2-costmaps--have-navigation)
-8. [**Wiki Side 8: 📦 Højt Detaljeret Installations Guide (Setup-manual)**](#wiki-side-8--højt-detaljeret-installations-guide-setup-manual)
-9. [**Wiki Side 9: 🛠️ CI/CD Pipelines & Fejlfindings-historik**](#wiki-side-9--cicd-pipelines--fejlfindings-historik)
+Welcome to the official, highly detailed **OmniMow Developer Wiki**. This document serves as the absolute, comprehensive engineering reference manual for the entire OmniMow robotic mowing platform. It is meticulously structured to provide senior robotics developers with deep technical insights, schematics, configuration blocks, code examples, wiring schedules, and step-by-step setup guides for both the physical robot and the local home-hosted AI training infrastructure.
 
 ---
-s--fejlfindings-historik)
+
+## 🗺️ Wiki Modules & Table of Contents
+1. [**Wiki Page 1: 🚀 Introduction & System Topology**](#wiki-page-1--introduction--system-topology)
+2. [**Wiki Page 2: 📋 Bill of Materials (BOM) & Hardware List**](#wiki-page-2--bill-of-materials-bom--hardware-list)
+3. [**Wiki Page 3: ⚡ Power Distribution, Physical Wiring & Pinouts**](#wiki-page-3--power-distribution-physical-wiring--pinouts)
+4. [**Wiki Page 4: 🤖 Robot Host & Software Configuration**](#wiki-page-4--robot-host--software-configuration)
+5. [**Wiki Page 5: 🦾 ESP32 Firmware & Autonom 2-Stage Docking**](#wiki-page-5--esp32-firmware--autonom-2-stage-docking)
+6. [**Wiki Page 6: 🧭 Nav2 Costmaps & Path Planning**](#wiki-page-6--nav2-costmaps--path-planning)
+7. [**Wiki Page 7: 🔄 Private Home AI Trainer (TrueNAS / Local GPU Server)**](#wiki-page-7--private-home-ai-trainer-truenas--local-gpu-server)
+8. [**Wiki Page 8: 🛠️ CI/CD Workflows & CI Troubleshooting Knowledge Base**](#wiki-page-8--cicd-workflows--ci-troubleshooting-knowledge-base)
+
+---
