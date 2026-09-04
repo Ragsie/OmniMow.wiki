@@ -1,4 +1,5 @@
-# 📖 OmniMow Developer Wiki - Complete System, Hardware/Software Setup & Private Home AI Trainer
+# 📖 OmniMow Developer Wiki 
+### Watchdog, SSD-Guard, BNO085 & Rain Sensor - Complete System, Hardware/Software Setup & Private Home AI Trainer
 
 Welcome to the official, highly detailed **OmniMow Developer Wiki**. This document serves as the absolute, comprehensive engineering reference manual for the entire OmniMow robotic mowing platform. It is meticulously structured to provide senior robotics developers with deep technical insights, schematics, configuration blocks, code examples, wiring schedules, and step-by-step setup guides for both the physical robot and the local home-hosted AI training infrastructure.
 
