@@ -30,7 +30,44 @@ if (abs(angular_z) > 0.5 && abs(linear_x) < 0.05) {
 }
 ```
 
-### 5.3 Cutter Motor Control & Overload Protection
+### 5.3 Rain Delay Timer & Drying Mode (State 9)
+To prevent mowing wet, heavy grass—which clogs the cutting deck, increases cutter motor current draw, and damages the lawn turf—OmniMow features an intelligent, software-defined **Rain Delay Timer** [cite: 18]:
+
+*   **State 8 (RAIN):** Triggered as long as the digital rain sensor (GPIO 32) is pulled LOW. The API gateway immediately overrides any running path, turns off the cutter blade, and triggers the `/omnimow/dock` service [cite: 18].
+*   **State 9 (DRYING):** Once the sensor goes dry, the API gateway starts a drying countdown timer based on a configurable `rain_delay_duration` (default is 7200 seconds / 2 hours) [cite: 18]. The robot remains safely docked in this state until the timer expires.
+*   **Skip Delay Override:** Users can bypass the drying delay at any time using the app. This calls the REST API `/api/schedule/skip_delay` endpoint, resets the drying timer, and restores the mower to an idle/ready state instantly.
+
+### 5.4 Weekly Scheduler & FastAPI REST API
+To ensure complete hands-off autonomy, OmniMow integrates a persistent weekly scheduler evaluated directly on the Radxa Dragon Q6A host [cite: 18].
+
+#### FastAPI REST Endpoints:
+*   `GET /api/schedule`: Retrieves current scheduler rules, default delay duration, and remaining drying time.
+*   `POST /api/schedule`: Updates the schedule matrix and saves it persistently to the NVMe SSD (`/opt/omnimow/stats.json`) [cite: 18].
+*   `POST /api/schedule/rain_delay`: Updates default rain delay duration.
+*   `POST /api/schedule/skip_delay`: Manually cancels the active drying delay.
+
+#### Scheduler JSON Configuration Payload:
+```json
+{
+  "enabled": true,
+  "days": {
+    "0": [{"start": "09:00", "end": "14:00"}], // Monday
+    "1": [],                                    // Tuesday
+    "2": [{"start": "09:00", "end": "14:00"}], // Wednesday
+    "3": [],                                    // Thursday
+    "4": [{"start": "09:00", "end": "14:00"}], // Friday
+    "5": [],                                    // Saturday
+    "6": []                                     // Sunday
+  }
+}
+```
+
+#### Evaluation Logic (Scheduler Engine):
+The API Gateway hosts a periodic 10-second timer to check the calendar [cite: 18]:
+1.  **Inside Allowed Window:** If the current day and time fall within an active slot, the system checks if the robot is Idle (state 0), not raining, and not in drying delay. If all clear, it calls the `/omnimow/undock` service to deploy [cite: 18].
+2.  **Outside Window:** If the robot is actively mowing (state 1) but the schedule window closes, it immediately calls the `/omnimow/dock` service to bring the robot home [cite: 18].
+
+### 5.5 Cutter Motor Control & Overload Protection
 The Cutter ESP32 micro-ROS node subscribes to `/cutter/speed` and publishes telemetry to `/cutter/status`. It continuously polls VESC ID 3 via CAN-bus status packets to read real-time RPM and motor current.
 
 #### Overload Latch Protection:
