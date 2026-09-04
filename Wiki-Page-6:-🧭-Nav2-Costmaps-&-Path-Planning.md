@@ -1,4 +1,39 @@
-### 6.1 Regulated Pure Pursuit (RPP) Controller Tuning
+### 6.1 FusionCore 23-State UKF Sensor Fusion (Replacing robot_localization)
+OmniMow has migrated its spatial state estimation from the legacy, manual-tuning-heavy `robot_localization` Extended Kalman Filter (EKF) to **FusionCore**—a modern 23-state Unscented Kalman Filter (UKF) designed specifically for outdoor mobile robots [cite: 1, 2].
+
+#### Key Architecture Advantages:
+1.  **Direct ECEF Fusion:** FusionCore fuses multi-band GNSS data directly in the earth-centered ECEF coordinate frame [cite: 2]. This completely avoids the coordinate projection anomalies, UTM boundary issues, and multiple node chains of legacy systems [cite: 2].
+2.  **Adaptive Covariance Estimation:** Rather than fighting manual covariance tuning in YAML files, FusionCore automatically adjusts sensor noise covariance in real time using the mathematical innovation sequence of incoming data [cite: 2].
+3.  **Advanced Outlier Rejection:** It applies an automatic Chi-squared gate to filter out multipath GPS jumps and wheel encoder slips, publishing diagnostic reasons (`CHI2_FAILED`, `SIGMA_XY_HIGH`) on `/fusion/debug/gnss_status` [cite: 2].
+4.  **IMU Bias Tracking:** It explicitly tracks and subtracts accelerometer/gyroscope biases and systematic wheel encoder yaw rate biases, minimizing drift during GPS blackouts (such as when mowing under heavy tree canopies) [cite: 3].
+
+#### System Configuration File (`system_setup/fusioncore_config.yaml`):
+```yaml
+# FusionCore Configuration for OmniMower
+filter:
+  frequency: 100.0                       # Main UKF iteration rate
+  publish_tf: true                      # Publish map -> odom -> base_link tree
+  base_frame: "base_link"
+  odom_frame: "odom"
+  map_frame: "map"
+  
+sensors:
+  imu:
+    topic: "/imu/data_raw"
+    type: "sensor_msgs/msg/Imu"
+    lever_arm: [0.0, 0.0, 0.0]          # Offset from base_link (meters)
+  gps:
+    topic: "/gps/fix"
+    type: "sensor_msgs/msg/NavSatFix"
+    lever_arm: [-0.15, 0.0, 0.25]       # Centered offset matching omnimow.env
+  wheel_odom:
+    topic: "/odom"
+    type: "nav_msgs/msg/Odometry"
+    track_width: 0.325                  # Physical track width in meters
+``` [cite: 2, 18]
+
+
+### 6.2 Regulated Pure Pursuit (RPP) Controller Tuning
 OmniMow implements the **Regulated Pure Pursuit (RPP)** controller within Nav2. It is fine-tuned to handle the asymmetrical weight distribution of the Worx Landroid chassis, mitigating drift during outdoor slopes.
 
 ```yaml
@@ -20,7 +55,7 @@ FollowPath:
   cost_scaling_factor: 12.0              # Highly sensitive and cognitive braking near obstacles
 ```
 
-### 6.2 Global and Local Costmap Layer Configurations
+### 6.3 Global and Local Costmap Layer Configurations
 To prevent the robot from colliding with garden structures or cutting through flower beds, both costmaps utilize a multi-layer setup subscribing to the Virtual 2D LiDAR:
 
 ```yaml
