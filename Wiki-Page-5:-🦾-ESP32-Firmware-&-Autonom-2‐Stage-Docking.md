@@ -91,3 +91,17 @@ if (expected_erpm > 1000 && abs(rpm) < 100 && current > 15.0) {
 ```
 
 ---
+### 5.6 BNO085 9-DoF IMU & Collision/Tilt Safety Core
+To prevent catastrophic accidents on steep slopes, garden drop-offs, or when the robot is lifted by curious hands while the cutter blade is spinning, OmniMow integrates a high-performance **BNO085 9-DoF IMU** over I2C [cite: 18].
+*   **Physical Wiring & Dedicated I2C Port:** Since the standard ESP32 Hardware I2C pins (GPIO 21/22) are dedicated to the CAN-bus (TWAI) communication running at 500 kbps to the VESCs, the BNO085 is connected to software I2C-configured pins: **SDA on GPIO 25** and **SCL on GPIO 26**.
+*   **Sensor Fusion & Frequency:** The IMU utilizes built-in hardware-accelerated sensor fusion algorithms via the SparkFun library. It is polled at 20Hz (50ms intervals), calculating highly stable and drift-free Roll, Pitch, and Yaw angles under severe mower deck vibration.
+*   **Failsafe Cut-off Logic:** The Drive ESP32 continuously monitors the absolute tilt angle. If either **Roll** or **Pitch** exceeds **35.0 degrees**, the micro-ROS thread triggers a hard stop. It drives the **40A main automotive safety relay LOW within 50 ms**, completely shutting down battery power to all three VESCs and stopping CAN-bus traffic (`twai_stop()`) to prevent any motor rotation [cite: 18].
+*   **micro-ROS Fusion Publisher:** To feed high-accuracy rotation data into the FusionCore navigation filter, the Drive ESP32 publishes a standard IMU message to `/imu/data_raw` (of type `sensor_msgs/msg/Imu`) containing quaternions (orientation), angular velocities, and linear accelerations at 20Hz.
+
+### 5.7 Digital Rain Sensor & Rain Bypass Integration
+Mowing wet grass clogs the mower deck, strains the cutter VESC, and tears delicate lawn turf. OmniMow uses a highly sensitive resistive **digital rain sensor** with an LM393 comparator to detect rain [cite: 18, 19].
+*   **Hardware Pinout:** The digital output of the rain sensor is wired to **GPIO 32** on the Drive ESP32, configured with an internal `INPUT_PULLUP`. When rain drops bridge the sensor traces, the LM393 comparator pulls the pin **LOW**.
+*   **ROS 2 Publisher:** The Drive ESP32 polls this pin every second and publishes the state to `/mower/rain` (type `std_msgs/msg/Bool`, where `true` = rain detected).
+*   **Rain State 8 & Drying State 9:** The API Gateway node subscribes to `/mower/rain`. Upon receiving `true`, the system transitions to state 8 (`RAIN`), kills the cutter blade, and triggers the `/omnimow/dock` service. When the sensor dries up, the system enters state 9 (`DRYING`) and stays docked for a user-defined delay timer (e.g. 2 hours) with a live countdown broadcasted to the app [cite: 18].
+
+---
