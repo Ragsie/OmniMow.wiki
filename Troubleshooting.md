@@ -1,0 +1,86 @@
+# Troubleshooting
+
+Always start with the install log and the container logs:
+
+```bash
+less /var/log/omnimow-install.log
+COMPOSE="docker compose -f $HOME/omnimow/system_setup/docker-compose.yml"
+$COMPOSE ps
+$COMPOSE logs --tail 200 <service>
+```
+or Portainer at `https://<mower-ip>:9443`.
+
+## NPU / AI model (`depth_fusion`)
+
+| Symptom | Cause / fix |
+|---------|-------------|
+| `Model not found: /models/... - waiting for a deployed model...` | No model installed. `sudo omnimow-update-model`, or `host_setup.sh --model FILE.bin`. See [Deploying](Deploying-the-AI-Model) |
+| `The model could not be created on the NPU ... openSessionForPriority failed / 0x72` | A system problem, not the model. FastRPC cannot open a session on the cDSP. Check the items below |
+| `WARNING: no fastrpc_shell_unsigned_3 from the host` | The DSP files are missing on the host (`/usr/share/qcom/.../dsp/cdsp`). Install the image's DSP/FastRPC packages |
+| `Could not load model ...` after a new model | The model was built with a newer QNN SDK than the mower's `qai-appbuilder` (2.51.40), for the wrong `dsp_arch`/`soc_model`, or the file is corrupt. The old model keeps running |
+| `Inference failed: Expected a detection and a prototype output` | The model is not a segmentation model (`-seg`) |
+| `Cannot infer number of classes ...` | Unexpected output format. Check the `Model outputs:` line in the log |
+| Wrong class names in `/vision/detections` | `CLASS_NAMES` does not match the training `CLASS_MAP`. See [Custom classes](Custom-Classes) |
+| No `obstacle_points`, but detections arrive | No matching depth (`with matching depth` is 0 in the log), or no `camera_info`. Check `stereo_vision` |
+
+Check the NPU on the host:
+```bash
+cat /sys/class/remoteproc/remoteproc*/name /sys/class/remoteproc/remoteproc*/state   # cdsp: running
+ls -l /dev/fastrpc-* /dev/dma_heap/*
+systemctl status cdsprpcd
+groups    # must include fastrpc, dmaheap, video, render (log out and in / reboot after host_setup)
+fastrpc_test v68    # if installed: must pass before QNN can work
+journalctl -b | grep -i fastrpc
+```
+
+## Cameras (`stereo_vision`)
+
+| Symptom | Fix |
+|---------|-----|
+| `cam -l` finds 0 or 1 camera | Reboot after `host_setup.sh`. systemd-boot image: pick "OmniMow cameras" in the boot menu. Radxa OS: enable both IMX219 overlays in `rsetup`. Check the ribbon cables (CAM2 = right, CAM3 = left) |
+| The board does not boot with the camera entry | Pick the normal entry in the boot menu and run `sudo /usr/local/lib/omnimow/camera/install_camera_dtb.sh --remove` |
+| The cameras don't open with `LIBCAMERA_SOFTISP_MODE=gpu` | Set `cpu` in `omnimow.env` |
+| `Left and right camera are swapped` | Swap `OMNIMOW_CAMERA_ID_LEFT` and `_RIGHT`, or fix `OMNIMOW_CAMERA_UPSIDE_DOWN` |
+| The calibration keeps failing | See `/opt/omnimow/calibration/status.json`. Print the board at 100 %, hold it still and cover the whole image. See [Stereo calibration](Stereo-Calibration) |
+| Poor depth / obstacles in the wrong place | Recalibrate. Check `OMNIMOW_CAMERA_HEIGHT_Z`, `_OFFSET_X` and `_PITCH_Y` |
+| Image size error at start-up | `OMNIMOW_CAMERA_WIDTH/HEIGHT`, `OMNIMOW_AI_IMAGE_WIDTH` or GPU scaling changed after the calibration. Recalibrate |
+
+## Docker and installation
+
+| Symptom | Fix |
+|---------|-----|
+| An image fails to build (out of memory) | The script adds 8 GB of swap below 12 GB RAM and builds one image at a time. Check that `/swapfile` is active (`swapon --show`) and that there is enough disk space |
+| `permission denied` on `docker` | Log out and in, or reboot (group `docker`) |
+| `'docker compose' is missing` | Install `docker-compose-v2` or `docker-compose-plugin` |
+| The disk fills up | Log rotation only applies to new containers: `$COMPOSE up -d --force-recreate`. Clean up with `docker system prune` |
+| Portainer says "timed out" | `docker restart portainer`, and create the admin user within 5 minutes |
+
+## ESP32 / micro-ROS
+
+| Symptom | Fix |
+|---------|-----|
+| `/dev/ttyUSB_esp32_*` does not exist | The serial numbers in `/etc/udev/rules.d/99-omnimow.rules` are still `CHANGE_ME_*`. `sudo udevadm control --reload-rules && sudo udevadm trigger` |
+| The agent containers are not running | They are only started with `--profile esp32`, once both devices exist |
+| No topics from the ESP32 | The baud rate in `docker-compose.yml` must match the firmware (Drive 921600, Cutter 115200). Never build with `OMNIMOW_DEBUG_SERIAL` for normal operation |
+| The motors switch off after half a second | The watchdog: no `/mower/heartbeat`. Check that `app_backend` is running |
+| The mower drives too fast or too slow / the odometry drifts | Calibrate `ERPM_PER_MPS` and `OMNIMOW_TRACK_WIDTH` |
+
+## Localization and navigation
+
+| Symptom | Fix |
+|---------|-----|
+| `No map position yet - is slam/localization running?` | Check `slam` and `localization`. RTAB-Map needs to see enough landmarks (poor light/backlight) |
+| The mower "jumps" on the map | Always start from the charging station. Once the map is complete, switch to `OMNIMOW_SLAM_MODE=localization` |
+| The mower drives into the beds | Check the zones/exclusions and `OMNIMOW_NAV2_INFLATION_RADIUS`. Turn on `OMNIMOW_AI_GRASS_BOUNDARY` |
+| The mower stops for nothing | The AI sees false obstacles. Look at `/vision/detections`, and train with more examples of that situation |
+
+## Training server
+
+| Symptom | Fix |
+|---------|-----|
+| `CUDA out of memory` | Lower `batch` in `run_training_job()` (e.g. to 4) |
+| Training does not start | The watchdog only reacts to files created in or moved into `dataset/train/images` or `labels`. Check that `data.yaml` exists |
+| `⚠️ Træning kører allerede` (training already running) | Only one training runs at a time. New files are included in the next round |
+| Auto-annotation does not happen | It runs at 23:00 (server time) and only with images in `incoming_raw/`. Run it manually, see [Training](Training-the-AI-Model) |
+| `ModuleNotFoundError: export` | Start `mlops_master.py` from the `export_setup/` folder |
+| Export errors | See [Exporting the AI model](Exporting-the-AI-Model#export-errors) |
