@@ -88,6 +88,9 @@ Check:
   ```
 * The mask (`/vision/segmented_mask`) and the point clouds (`/vision/obstacle_points`,
   `/vision/boundary_points`) in RViz2/Foxglove on a PC on the same network (`ROS_DOMAIN_ID=1`)
+* The camera image with the detections drawn on top, in the app: **Live YOLO** (the `video_stream`
+  container, see [App and API](App-and-API#live-video-webrtc)). Red boxes are hazards (dog), orange boxes
+  are obstacles
 
 ### Safety test before publishing
 With **the blade removed**:
