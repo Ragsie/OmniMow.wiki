@@ -142,7 +142,7 @@ independently of this (see [Deploying the AI model](Deploying-the-AI-Model)).
 ### Prebuilt images (GHCR)
 
 GitHub Actions (`.github/workflows/docker_build.yml`) builds arm64 images of `stereo_vision`,
-`depth_fusion`, `docking_control`, `app_backend` and `rosbridge_websocket` on every push to `main` and
+`depth_fusion`, `docking_control`, `app_backend`, `rosbridge_websocket` and `video_stream` on every push to `main` and
 publishes them as `ghcr.io/<owner>/<repo>/<service>:latest`.
 
 ## Useful commands
