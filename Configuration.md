@@ -71,6 +71,13 @@ Docking (has defaults in the code and can be added to `omnimow.env`):
 `OMNIMOW_DOCK_STAGING_X` / `_Y` / `_YAW` (staging pose in front of the charging station on the map),
 `OMNIMOW_DOCK_SPEED` (`0.05` m/s), `OMNIMOW_DOCK_MAX_DISTANCE` (`2.0` m).
 
+## Live video (app)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OMNIMOW_STREAM_PORT` | `8889` | Port of `video_stream`. The app connects to `ws://<mower-ip>:8889/webrtc`, so only change it together with the app |
+| `OMNIMOW_STREAM_OVERLAY` | `true` | Draw the AI detections (box, class, score) on the image |
+
 ## Portainer
 
 | Variable | Default | Description |
