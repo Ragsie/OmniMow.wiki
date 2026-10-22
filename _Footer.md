@@ -1,0 +1,1 @@
+OmniMow · GNU GPLv3 · 🚧 ALPHA: always test with the blade removed · [Companion app](https://github.com/Ragsie/OmniMow_App) · [Training and export (export_setup)](https://github.com/Ragsie/export_setup)
