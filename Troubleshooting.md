@@ -90,7 +90,7 @@ journalctl -b | grep -i fastrpc
 |---------|-----|
 | `CUDA out of memory` | Lower `batch` in `run_training_job()` (e.g. to 4) |
 | Training does not start | The watchdog only reacts to files created in or moved into `dataset/train/images` or `labels`. Check that `data.yaml` exists |
-| `⚠️ Træning kører allerede` (training already running) | Only one training runs at a time. New files are included in the next round |
+| `⚠️ training already running` | Only one training runs at a time. New files are included in the next round |
 | Auto-annotation does not happen | It runs at 23:00 (server time) and only with images in `incoming_raw/`. Run it manually, see [Training](Training-the-AI-Model) |
 | `ModuleNotFoundError: export` | Start `mlops_master.py` from the `export_setup/` folder |
 | Export errors | See [Exporting the AI model](Exporting-the-AI-Model#export-errors) |
