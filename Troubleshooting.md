@@ -45,6 +45,16 @@ journalctl -b | grep -i fastrpc
 | Poor depth / obstacles in the wrong place | Recalibrate. Check `OMNIMOW_CAMERA_HEIGHT_Z`, `_OFFSET_X` and `_PITCH_Y` |
 | Image size error at start-up | `OMNIMOW_CAMERA_WIDTH/HEIGHT`, `OMNIMOW_AI_IMAGE_WIDTH` or GPU scaling changed after the calibration. Recalibrate |
 
+## Live video (`video_stream`)
+
+| Symptom | Fix |
+|---------|-----|
+| The app's live view stays black, nothing in the `video_stream` log | The app cannot reach port 8889: phone on another network (guest WiFi, mobile data) or a firewall. The stream only works on the local network or over a VPN |
+| `Offer from ... has no video section` | The app build is too old: it does not add a receive-only video transceiver. Update the app |
+| `WebRTC connection to ...: failed` | ICE failed: the phone cannot reach the mower's local addresses (e.g. from outside the network without a VPN). Outside the network needs a TURN server |
+| "No camera image" in the video | No JPEG from `stereo_vision` for 1 s: the container is down or still waiting for its calibration |
+| Video without boxes | `depth_fusion` is not running or has no model, or `OMNIMOW_STREAM_OVERLAY=false` |
+
 ## Docker and installation
 
 | Symptom | Fix |
