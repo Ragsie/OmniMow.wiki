@@ -3,8 +3,10 @@
 ## The companion app
 
 The **[OmniMow App](https://github.com/Ragsie/OmniMow_App)** (Flutter) shows status, battery, calibration,
-zones and missions in real time and can start and stop mowing. It connects to the mower's `app_backend`
-(port 9000) and `rosbridge` (port 8000) on your local network.
+zones and missions in real time, can start and stop mowing, and shows the camera live with the AI
+detections. It connects to the mower's `app_backend` (port 9000), `rosbridge` (port 8000) and
+`video_stream` (port 8889) on your local network. The app has its own
+[wiki](https://github.com/Ragsie/OmniMow_App/wiki).
 
 ## Ports on the mower
 
@@ -12,6 +14,7 @@ zones and missions in real time and can start and stop mowing. It connects to th
 |------|---------|----------|
 | `9000` | `app_backend` | REST API + WebSocket `/ws` (FastAPI). Interactive docs at `http://<mower-ip>:9000/docs` |
 | `8000` | `rosbridge_websocket` | The rosbridge v2 protocol (all ROS topics/services) |
+| `8889` | `video_stream` | WebRTC live video for the app, signaling on `ws://<mower-ip>:8889/webrtc` |
 | `9443` | Portainer | Web UI for Docker containers and logs |
 
 > The API has no login. Only expose it on your own network.
@@ -46,6 +49,48 @@ curl -X POST http://<mower-ip>:9000/api/mowing/start
   ```json
   {"command": "start"}      // also "stop", "home", "auto_map"
   ```
+
+## Live video (WebRTC)
+
+The `video_stream` container sends the rectified left camera image with the AI detections drawn on top
+to the app's **Live YOLO** view. It runs [aiortc](https://github.com/aiortc/aiortc) and listens on port
+`OMNIMOW_STREAM_PORT` (8889).
+
+```
+/stereo/left/image_rect_color/compressed (JPEG) ─┐
+/vision/detections (JSON)                        ├─▶ video_stream ──WebRTC──▶ app
+                                                 ┘   (boxes drawn per frame)
+```
+
+**Signaling** over the WebSocket `ws://<mower-ip>:8889/webrtc`, JSON messages:
+
+| Direction | Message |
+|-----------|---------|
+| app → mower | `{"type": "offer", "sdp": "..."}`. The offer **must contain a video section**: the app adds a receive-only video transceiver before `createOffer()` |
+| mower → app | `{"type": "answer", "sdp": "..."}`. The answer already contains all of the mower's ICE candidates |
+| app → mower | `{"candidate": "...", "sdpMid": "...", "sdpMLineIndex": 0}` (trickled ICE candidates; candidates that arrive before the offer is handled are kept until then) |
+| mower → app | `{"type": "error", "message": "offer has no video section"}` if the offer cannot carry video |
+
+Behaviour:
+* JPEGs are only decoded and encoded while an app is watching. Each viewer gets its own connection, and
+  the stream stops when the app closes the WebSocket.
+* Box colours: **red** = hazard (`dog`), **orange** = obstacles (`poo`, `toy`, `tree`, `wall`), **green** =
+  other classes. Detections older than 1 second are not drawn. `OMNIMOW_STREAM_OVERLAY=false` turns the
+  overlay off.
+* Without a camera image for 1 second, the viewer gets a black **"No camera image"** frame.
+
+> **Local network or VPN only.** The mower uses **no STUN server**: its answer only holds its host
+> candidates (its addresses on the local network), and the answer is not held up waiting for an
+> unreachable STUN server. So the stream works when the phone is on the mower's network or on a VPN to
+> it. From outside the network it needs more, e.g. a TURN server.
+
+Check it:
+```bash
+docker compose -f ~/omnimow/system_setup/docker-compose.yml logs -f video_stream
+# [video_stream] INFO WebRTC live video on ws://0.0.0.0:8889/webrtc (detections overlay on)
+# [video_stream] INFO App connected from 192.168.1.42 (1 viewers)
+# [video_stream] INFO WebRTC connection to 192.168.1.42: connected
+```
 
 ## rosbridge
 
