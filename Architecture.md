@@ -22,7 +22,7 @@ OmniMow has three layers:
                      │      │                             └─/vision/detections   navigation (Nav2) ◀── mowing_control │
                      │      └─────────────────────────────────────────────────────────▶ │  ▲              docking_control│
                      │                                                                   │  │                         │
-                     │   app_backend (:9000)  rosbridge_websocket (:8000)  portainer (:9443)                          │
+                     │   app_backend (:9000)  rosbridge_websocket (:8000)  video_stream (:8889)  portainer (:9443)    │
                      └───────────────────────────────────────────────────────────────────┼──┼─────────────────────────┘
                                                                          /cmd_vel        ▼  │ /wheel/odom, /imu/data_raw,
                                                                   microros_drive / microros_cutter   /battery_state ...
@@ -47,6 +47,7 @@ All services are defined in `system_setup/docker-compose.yml` and run with `netw
 | `docking_control` | `docking_control/` | Drives to a staging pose in front of the charging station, then slowly forward until charging current is measured |
 | `app_backend` | `app_backend/` | FastAPI REST + WebSocket (port 9000) for the app: status, schedule, zones, calibration. Sends the heartbeat to the ESP32s |
 | `rosbridge_websocket` | `rosbridge_websocket/` | rosbridge on port 8000 |
+| `video_stream` | `video_stream/` | Live video for the app: the left camera image with the AI detections drawn on top, over WebRTC (aiortc) on port 8889. Only encodes while the app's live view is open |
 | `microros_drive` / `microros_cutter` | (image `microros/micro-ros-agent:jazzy`) | Connect the ESP32s to ROS 2. Only started with the `esp32` profile |
 | `portainer` | (outside compose) | Web UI for containers and logs at `https://<mower-ip>:9443` |
 
@@ -56,14 +57,14 @@ All services are defined in `system_setup/docker-compose.yml` and run with `netw
 |-------|------|-----------|
 | `/stereo/left/image_rect`, `/stereo/right/image_rect` | `Image` mono8 | stereo_vision → slam |
 | `/stereo/left/camera_info` | `CameraInfo` | stereo_vision → slam, depth_fusion |
-| `/stereo/left/image_rect_color/compressed` | `CompressedImage` (JPEG, 800 px wide) | stereo_vision → depth_fusion |
+| `/stereo/left/image_rect_color/compressed` | `CompressedImage` (JPEG, 800 px wide) | stereo_vision → depth_fusion, video_stream |
 | `/stereo/depth_image` | `Image` 16UC1 (mm, half size) | stereo_vision → depth_fusion |
 | `/scan` | `LaserScan` | stereo_vision → Nav2, mowing_control |
 | `/vision/segmented_mask` | `Image` mono8 | depth_fusion → (debug) |
 | `/vision/obstacle_points` | `PointCloud2` (base_link) | depth_fusion → Nav2 costmaps + collision monitor |
 | `/vision/boundary_points` | `PointCloud2` (base_link) | depth_fusion → Nav2 costmaps, edge following |
 | `/vision/hazard` | `Bool` | depth_fusion → mowing_control (stops the blade) |
-| `/vision/detections` | `String` (JSON) | depth_fusion → app/debug |
+| `/vision/detections` | `String` (JSON) | depth_fusion → video_stream (overlay), debug |
 | `/fusion/odom` | `Odometry` | localization → Nav2 |
 | `/cmd_vel` | `Twist` | collision_monitor → ESP32 Drive |
 | `/wheel/odom`, `/imu/data_raw` | `Odometry`, `Imu` | ESP32 Drive → localization |
