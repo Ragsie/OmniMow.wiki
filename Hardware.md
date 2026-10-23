@@ -8,8 +8,8 @@ chassis are removed.
 | Component | Qty | Note |
 |-----------|-----|------|
 | Worx Landroid chassis (tested: M600 Plus) | 1 | 0.40 m track width, 0.18 m cutting width, blade on the right-hand side (cut-to-edge) |
-| Radxa Dragon Q6A (Qualcomm QCS6490) | 1 | Hexagon v68 NPU, Adreno GPU. An NVMe SSD is recommended |
-| 8MP IMX219 binocular camera | 1 | Two IMX219 with a 60 mm baseline on the CSI ports CAM2 (right) and CAM3 (left) |
+| Radxa Dragon Q6A (Qualcomm QCS6490) | 1 | Hexagon v68 NPU, Adreno GPU. An NVMe SSD is recommended. **Alternative:** an x86 mini PC (the AI runs on the CPU, slower than the NPU) |
+| 8MP IMX219 binocular camera | 1 | Two IMX219 with a 60 mm baseline on the CSI ports CAM2 (right) and CAM3 (left). **Alternative** (any computer, required on x86): two identical USB cameras side by side; the left one goes in the first USB port, see [Installation](Installation#supported-hardware) |
 | ESP32 DevKit (ESP32-DevKitC / `esp32dev`) with CP2102 USB-UART | 2 | Drive Controller and Cutter Controller |
 | CAN transceiver (e.g. SN65HVD230) | 2 | One per ESP32 (TWAI on GPIO 21/22) |
 | Autoro VESC 6.7 ESC | 3 | Left wheel (CAN ID 1), right wheel (ID 2), blade (ID 3) |
