@@ -112,11 +112,18 @@ See [Mapping and mowing](Mapping-and-Mowing).
 
 | Path | Contents |
 |------|----------|
-| `models/MowerAIn_seg_htp_context.bin` | The AI model (NPU context binary) |
-| `models/MowerAIn_seg_htp_context.bin.previous` | The previous model (for rollback) |
+| `models/MowerAIn_seg_htp_context.bin` | The AI model (NPU context binary, Radxa) |
+| `models/MowerAIn_seg.onnx` | The AI model for the CPU (x86, Raspberry Pi) |
+| `models/*.previous` | The previous model (for rollback) |
 | `models/model_version.json` | Repo, tag and asset of the installed release |
 | `calibration/left.yaml`, `right.yaml`, `status.json` | The stereo calibration |
 | `maps/rtabmap.db` | The SLAM map of the garden |
 | `zones.json`, `mowing_progress.json` | Mowing zones and how far the mission has got |
 | `incoming_raw/` | Uncertain images for active learning (optionally an NFS mount to the training server) |
 | `stats.json` | Total distance driven and operating hours |
+| `software_update.json` | Installed version, newest release and update progress (shown in the app) |
+| `update_request`, `check_request` | Written by `app_backend` when the app asks to install or check for an update |
+
+Outside `/opt/omnimow`: `/etc/omnimow/omnimow.env` (link to the repository's `omnimow.env`),
+`/etc/omnimow/hardware.env` (platform, cameras and model found by `host_setup.sh`) and the repository
+itself in `~/omnimow`, which a software update checks out at the release tag.
