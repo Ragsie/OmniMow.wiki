@@ -15,7 +15,7 @@ rebuilds it with off-the-shelf components:
 
 | Part | Role |
 |------|------|
-| **Radxa Dragon Q6A** (Qualcomm QCS6490) | Main computer. Runs the whole ROS 2 stack in Docker and the AI model on the Hexagon NPU (12 TOPS) |
+| **Radxa Dragon Q6A** (Qualcomm QCS6490) | Main computer. Runs the whole ROS 2 stack in Docker and the AI model on the Hexagon NPU (12 TOPS). An x86 mini PC also works (AI on the CPU, USB cameras) |
 | **8MP IMX219 binocular camera** (2 × IMX219, 60 mm baseline) | Stereo depth, virtual LiDAR, visual SLAM and the images for the AI |
 | **2 × ESP32** with micro-ROS | *Drive Controller* (wheels, IMU, BMS, bumper, rain sensor, emergency relay) and *Cutter Controller* (blade motor) |
 | **Autoro VESC 6.7** (3 pcs.) | Motor control for the left/right wheels and the blade over CAN bus |
@@ -33,6 +33,10 @@ rebuilds it with off-the-shelf components:
   annotated automatically, reviewed by you and used to train a new model. The new model is rolled out
   through a GitHub release while the mower is running.
 * **100 % Docker:** each part of the system runs in its own container.
+* **One-command install that finds the hardware:** Radxa (NPU, MIPI cameras) or x86 mini PC (CPU, USB
+  cameras); the right AI model and camera setup are chosen automatically.
+* **Software updates from the app:** publish a GitHub release from `main`, and the app tells you and
+  installs it on the mower with one tap.
 * **Companion app:** [OmniMow App](https://github.com/Ragsie/OmniMow_App) (Flutter) for control and monitoring.
 
 ---
@@ -42,7 +46,7 @@ rebuilds it with off-the-shelf components:
 ### Getting started
 1. [Architecture](Architecture): how the parts fit together (containers, ROS topics, data flow)
 2. [Hardware](Hardware): parts list, wiring and ESP32 pins
-3. [Installation](Installation): from a new Radxa board to a running stack with one script
+3. [Installation](Installation): from a new board to a running stack with one script, and software updates
 4. [Configuration](Configuration): every setting in `omnimow.env`
 5. [Stereo calibration](Stereo-Calibration): calibrating the cameras on first boot
 6. [ESP32 firmware](ESP32-Firmware): build and flash the two microcontrollers
