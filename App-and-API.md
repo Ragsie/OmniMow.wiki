@@ -3,8 +3,8 @@
 ## The companion app
 
 The **[OmniMow App](https://github.com/Ragsie/OmniMow_App)** (Flutter) shows status, battery, calibration,
-zones and missions in real time, can start and stop mowing, and shows the camera live with the AI
-detections. It connects to the mower's `app_backend` (port 9000), `rosbridge` (port 8000) and
+zones and missions in real time, can start and stop mowing, shows the camera live with the AI
+detections, and tells you about new mower software, which it can install on the mower. It connects to the mower's `app_backend` (port 9000), `rosbridge` (port 8000) and
 `video_stream` (port 8889) on your local network. The app has its own
 [wiki](https://github.com/Ragsie/OmniMow_App/wiki).
 
@@ -34,6 +34,9 @@ detections. It connects to the mower's `app_backend` (port 9000), `rosbridge` (p
 | `POST` | `/api/schedule/skip_delay` | Skip the rain delay |
 | `GET` | `/api/calibration` | Stereo calibration status |
 | `POST` | `/api/calibration/restart` | Start a new calibration (the old one is kept in `previous_<date>/`) |
+| `GET` | `/api/software` | Software version and newest release (same as `software_update` in the status) |
+| `POST` | `/api/software/check` | Look for a new release now instead of at the next hourly check |
+| `POST` | `/api/software/update` | Install the newest release. Refused while the mower mows or drives, when no new version is available, or while an update runs |
 
 Example:
 ```bash
@@ -44,11 +47,46 @@ curl -X POST http://<mower-ip>:9000/api/mowing/start
 
 * The mower sends a **status JSON every 2 seconds** (and right after connecting): battery, state,
   mission, blade, power consumption, statistics, system (CPU temperature and load, RAM, WiFi RSSI, free
-  disk, rain) and calibration.
+  disk, rain), calibration and `software_update` (below).
 * The app can send commands:
   ```json
   {"command": "start"}      // also "stop", "home", "auto_map"
   ```
+
+## Software updates
+
+`software_update` in the status (and `GET /api/software`) comes from
+`/opt/omnimow/software_update.json`, which `update_software.sh` writes on the host (see
+[Installation](Installation#updating-the-software)):
+
+```json
+"software_update": {
+  "state": "available",
+  "available": true,
+  "installed": "v1.1.0",
+  "latest": "v1.2.0",
+  "name": "OmniMow v1.2.0",
+  "notes": "## What's Changed\n* ...",
+  "published_at": "2026-10-23T08:00:00Z",
+  "url": "https://github.com/Ragsie/OmniMow/releases/tag/v1.2.0",
+  "message": "Version v1.2.0 can be installed",
+  "updated_at": 1792742400
+}
+```
+
+| `state` | Meaning |
+|---------|---------|
+| `up_to_date` | The newest release is installed (or the checkout is newer) |
+| `available` | A newer release can be installed (`available` is `true`) |
+| `requested` | The app asked for the update; the host starts it within seconds |
+| `installing` | The release is being installed. The services restart at the end, so the app loses the connection for a while |
+| `failed` | Installing failed; `message` says why (log: `/var/log/omnimow-update.log`) |
+| `error` | The check failed (no network, no release, private repository without a token) |
+| `unknown` | No check has run yet |
+
+The backend container cannot run the update itself: `POST /api/software/update` writes
+`/opt/omnimow/update_request` and `POST /api/software/check` writes `/opt/omnimow/check_request`, and
+`omnimow-software-update.path` on the host runs `omnimow-update-software --request`.
 
 ## Live video (WebRTC)
 
