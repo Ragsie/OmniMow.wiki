@@ -2,7 +2,8 @@
 
 OmniMow's AI is a **YOLO26n-seg** model (instance segmentation, Ultralytics), trained on images from your
 own garden with an **800 × 800** input. It is quantized to INT8 and compiled into a **QNN context binary**
-(`.bin`) that runs on the **Hexagon v68 NPU** of the Radxa Dragon Q6A (QCS6490).
+(`.bin`) that runs on the **Hexagon v68 NPU** of the Radxa Dragon Q6A (QCS6490). On an x86 mini PC the
+same model runs as `.onnx` on the CPU (onnxruntime); the export produces both files.
 
 ## Classes
 
@@ -29,7 +30,7 @@ To change the classes, see [Custom classes](Custom-Classes).
  │   uncertain detection (0.20 ≤ score < 0.50 of dog/poo/toy)          │
  │   → JPEG in /opt/omnimow/incoming_raw  ──── NFS ────┐               │
  │                                                     │               │
- │ omnimow-update-model (systemd timer, hourly) ◀──────┼──── GitHub Release (MowerAIn_seg_htp_context.bin)
+ │ omnimow-update-model (systemd timer, hourly) ◀──────┼──── GitHub Release (.bin + .onnx)
  │   → /opt/omnimow/models/…bin → hot reload           │               ▲
  └─────────────────────────────────────────────────────┼───────────────┼─┘
                                                        ▼               │
@@ -38,7 +39,7 @@ To change the classes, see [Custom classes](Custom-Classes).
  │ 2. YOU review and fix the labels (AnyLabeling) and move them to dataset/ │
  │ 3. A watchdog starts YOLO26n-seg training 10 s after the files are moved │
  │ 4. export.py: best.pt → ONNX → INT8 QNN → x86 .so → Hexagon .bin         │
- │ 5. YOU test and publish the .bin as a GitHub release ────────────────────┘
+ │ 5. YOU test and publish the .bin + .onnx as a GitHub release ────────────┘
  └──────────────────────────────────────────────────────────────────────────┘
 ```
 
