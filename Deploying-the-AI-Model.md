@@ -1,20 +1,32 @@
 # Deploying the AI model
 
-The mower fetches its AI model by itself from **the newest GitHub release** of the `OMNIMOW_MODEL_REPO`
-repository. So you roll out a new model by **publishing a release with the `.bin` file attached**, and
-the mower swaps it in while it is running.
+The mower fetches its AI model by itself from **the newest GitHub release with a model** of the
+`OMNIMOW_MODEL_REPO` repository. So you roll out a new model by **publishing a release with the model
+files attached**, and the mower swaps it in while it is running.
+
+Each mower fetches the file that suits its hardware (see [Installation](Installation#supported-hardware)):
+
+| Hardware | File (release asset) | Runs on |
+|----------|----------------------|---------|
+| Radxa Dragon Q6A | `MowerAIn_seg_htp_context.bin` (`OMNIMOW_MODEL_ASSET`) | NPU (QNN HTP) |
+| x86 mini PC, Raspberry Pi | `MowerAIn_seg.onnx` (`OMNIMOW_MODEL_ASSET_ONNX`) | CPU (onnxruntime) |
+
+Attach **both** files to a release so every mower gets the new model. The same releases are used for
+[software updates](Installation#updating-the-software): a release without model files is skipped here,
+and the mower keeps the model of the newest release that has one.
 
 ```
-You: GitHub Release (asset: MowerAIn_seg_htp_context.bin)
+You: GitHub Release (assets: MowerAIn_seg_htp_context.bin, MowerAIn_seg.onnx)
         │
         ▼  2 min after boot, then every OMNIMOW_MODEL_CHECK_MIN (60) min
 Mower: omnimow-update-model (systemd timer)
-        │  new asset? → download → size check → old model → *.previous → atomic mv
+        │  newest release with the file for this hardware: new asset? → download → size check
+        │  → old model → *.previous → atomic mv
         ▼
-/opt/omnimow/models/MowerAIn_seg_htp_context.bin
+/opt/omnimow/models/<file for this hardware>
         │  depth_fusion notices the changed file within 10 s
         ▼
-New model loaded on the NPU (if it fails, the old one keeps running)
+New model loaded on the NPU or CPU (if it fails, the old one keeps running)
 ```
 
 ## 1. Publish a model
@@ -23,19 +35,26 @@ New model loaded on the NPU (if it fails, the old one keeps running)
 1. Go to your repository → **Releases** → **Draft a new release**.
 2. Create a new tag, e.g. `model-2026.10.20` or `v1.3-ai`.
 3. Write in the description what is new (number of images, mAP, new classes).
-4. Drag **`MowerAIn_seg_htp_context.bin`** into *Attach binaries*. The file name must be exactly
-   `OMNIMOW_MODEL_ASSET`.
-5. **Publish release.** It must not be a *pre-release* or a *draft*, because the mower reads
-   `releases/latest`.
+4. Drag **`MowerAIn_seg_htp_context.bin`** and **`MowerAIn_seg.onnx`** into *Attach binaries*. The
+   file names must be exactly `OMNIMOW_MODEL_ASSET` and `OMNIMOW_MODEL_ASSET_ONNX`.
+5. **Publish release.** It must not be a *pre-release* or a *draft*: those are skipped.
+
+You can also attach the files to a software release (made by the *OmniMow Release* workflow) afterwards:
+open the release, click *Edit*, attach the files and *Update release*.
 
 ### With the GitHub CLI
 ```bash
 gh release create model-2026.10.20 \
     /home/jovyan/work/exported_models/MowerAIn_seg_htp_context.bin \
+    /home/jovyan/work/exported_models/MowerAIn_seg.onnx \
     --repo <your-user>/<your-repo> \
     --title "AI model 2026-10-20" \
     --notes "Trained on 1,240 images. mAP50 (mask): Animal 0.91, Poop 0.78, Toy 0.83"
 ```
+
+Add the files to an existing release with
+`gh release upload <tag> MowerAIn_seg_htp_context.bin MowerAIn_seg.onnx --repo <your-user>/<your-repo>`
+(`--clobber` replaces files that are already there).
 
 If you replace the asset with a new model within the **same** release, the mower notices that too,
 because it compares the asset ID and update time, not just the tag.
@@ -48,6 +67,7 @@ If you train your own model, have the mower fetch it from your repository instea
 ```bash
 OMNIMOW_MODEL_REPO="<your-user>/<your-repo>"
 OMNIMOW_MODEL_ASSET="MowerAIn_seg_htp_context.bin"
+OMNIMOW_MODEL_ASSET_ONNX="MowerAIn_seg.onnx"
 OMNIMOW_MODEL_CHECK_MIN=60
 ```
 
@@ -77,8 +97,8 @@ Possible answers:
 |---------|---------|
 | `Model is up to date (<repo> <tag>)` | Already installed |
 | `New model: <repo> <tag> - downloading …` → `Model <tag> installed` | Updated. depth_fusion loads it within a few seconds |
-| `Could not read the latest release …` | No network, no release yet, or a private repository without a token |
-| `The latest release of … has no … attached` | The newest release has no file with the right name |
+| `Could not read the releases of …` | No network, or a private repository without a token |
+| `No release of … has … attached` | No published release has a file with the right name for this hardware |
 | `Downloaded file is too small to be a model` | Under 100 kB (e.g. an error page). The installed model is kept |
 
 Status and logs:
@@ -91,7 +111,8 @@ docker compose -f ~/omnimow/system_setup/docker-compose.yml logs -f depth_fusion
 
 ## 4. Install a model manually (without a release)
 
-For testing a model before you publish it:
+For testing a model before you publish it. Use the file that suits the hardware (`.bin` on the Radxa,
+`.onnx` on x86); the examples use the Radxa's:
 
 ```bash
 # Copy it to the mower
@@ -101,7 +122,7 @@ scp MowerAIn_seg_htp_context.bin omnimow@<mower-ip>:/tmp/
 sudo bash ~/omnimow/system_setup/host_setup.sh --model /tmp/MowerAIn_seg_htp_context.bin
 ```
 
-`--model` marks the newest release as installed (`update_model.sh --mark-current`), so the hand-installed
+`--model` marks the newest release with a model as installed (`update_model.sh --mark-current`), so the hand-installed
 model is **only replaced by a release published later**.
 
 Faster, without running the whole install script:
@@ -125,13 +146,13 @@ sudo mv -f MowerAIn_seg_htp_context.bin.part MowerAIn_seg_htp_context.bin
 sudo omnimow-update-model --mark-current     # record the newest release as installed
 ```
 
-`--mark-current` records the newest release as "installed", so the bad model is not fetched again. The
+`--mark-current` records the newest release with a model as "installed", so the bad model is not fetched again. The
 next release you publish is installed as usual. If you have several mowers, delete the bad release, or
-publish a new release with the old `.bin`, so the other mowers don't fetch it.
+publish a new release with the old model files, so the other mowers don't fetch it.
 
 ## 6. Safety during deployment
 
 * **Atomic swap:** downloaded file → `.part` → `mv`, so the mower never reads half a model.
-* **Fallback:** if the new model fails to load on the NPU, the old one keeps running (see the log).
+* **Fallback:** if the new model fails to load, the old one keeps running (see the log).
 * **Order:** always test a new model (see [Testing the AI model](Testing-the-AI-Model)) before you
   publish it. The mower depends on it to see dogs.
