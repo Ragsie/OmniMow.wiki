@@ -14,7 +14,7 @@ or Portainer at `https://<mower-ip>:9443`.
 
 | Symptom | Cause / fix |
 |---------|-------------|
-| `Model not found: /models/... - waiting for a deployed model...` | No model installed. `sudo omnimow-update-model`, or `host_setup.sh --model FILE.bin`. See [Deploying](Deploying-the-AI-Model) |
+| `Model not found: /models/... - waiting for a deployed model...` | No model installed. `sudo omnimow-update-model`, or `host_setup.sh --model FILE`. The newest release with a model must carry the file for this hardware (`.bin` on the Radxa, `.onnx` on x86). See [Deploying](Deploying-the-AI-Model) |
 | `The model could not be created on the NPU ... openSessionForPriority failed / 0x72` | A system problem, not the model. FastRPC cannot open a session on the cDSP. Check the items below |
 | `WARNING: no fastrpc_shell_unsigned_3 from the host` | The DSP files are missing on the host (`/usr/share/qcom/.../dsp/cdsp`). Install the image's DSP/FastRPC packages |
 | `Could not load model ...` after a new model | The model was built with a newer QNN SDK than the mower's `qai-appbuilder` (2.51.40), for the wrong `dsp_arch`/`soc_model`, or the file is corrupt. The old model keeps running |
@@ -37,10 +37,12 @@ journalctl -b | grep -i fastrpc
 
 | Symptom | Fix |
 |---------|-----|
+| `found 0 of 2 USB cameras` during the installation | Plug in both USB cameras and run `host_setup.sh` again. Check with `ls -l /dev/v4l/by-path/` |
+| The wrong cameras are used (USB instead of MIPI or the other way round) | See `/etc/omnimow/hardware.env`. Set `OMNIMOW_CAMERA_BACKEND` in `omnimow.env` yourself and run `host_setup.sh` again |
 | `cam -l` finds 0 or 1 camera | Reboot after `host_setup.sh`. systemd-boot image: pick "OmniMow cameras" in the boot menu. Radxa OS: enable both IMX219 overlays in `rsetup`. Check the ribbon cables (CAM2 = right, CAM3 = left) |
 | The board does not boot with the camera entry | Pick the normal entry in the boot menu and run `sudo /usr/local/lib/omnimow/camera/install_camera_dtb.sh --remove` |
 | The cameras don't open with `LIBCAMERA_SOFTISP_MODE=gpu` | Set `cpu` in `omnimow.env` |
-| `Left and right camera are swapped` | Swap `OMNIMOW_CAMERA_ID_LEFT` and `_RIGHT`, or fix `OMNIMOW_CAMERA_UPSIDE_DOWN` |
+| `Left and right camera are swapped` | MIPI: swap `OMNIMOW_CAMERA_ID_LEFT` and `_RIGHT`, or fix `OMNIMOW_CAMERA_UPSIDE_DOWN`. USB: swap the two USB plugs |
 | The calibration keeps failing | See `/opt/omnimow/calibration/status.json`. Print the board at 100 %, hold it still and cover the whole image. See [Stereo calibration](Stereo-Calibration) |
 | Poor depth / obstacles in the wrong place | Recalibrate. Check `OMNIMOW_CAMERA_HEIGHT_Z`, `_OFFSET_X` and `_PITCH_Y` |
 | Image size error at start-up | `OMNIMOW_CAMERA_WIDTH/HEIGHT`, `OMNIMOW_AI_IMAGE_WIDTH` or GPU scaling changed after the calibration. Recalibrate |
@@ -64,6 +66,32 @@ journalctl -b | grep -i fastrpc
 | `'docker compose' is missing` | Install `docker-compose-v2` or `docker-compose-plugin` |
 | The disk fills up | Log rotation only applies to new containers: `$COMPOSE up -d --force-recreate`. Clean up with `docker system prune` |
 | Portainer says "timed out" | `docker restart portainer`, and create the admin user within 5 minutes |
+| No screen output / the desktop is gone | On purpose: the board boots without the desktop. Log in over SSH. `OMNIMOW_DESKTOP=true` in `omnimow.env`, `host_setup.sh` and a reboot bring it back |
+| Cannot log in over SSH | Check `systemctl status ssh` on the console (keyboard + screen still give a text login) |
+
+## Testing on a PC with WSL (Windows)
+
+The stack can be tried on an x86 PC in WSL 2 (Ubuntu 24.04), without cameras, NPU or ESP32s.
+
+| Symptom | Fix |
+|---------|-----|
+| The app finds or reaches nothing | WSL's default network (NAT, a `172.x` address) is only reachable from Windows itself. Turn on **mirrored networking**: in Windows create or edit `%UserProfile%\.wslconfig` with `[wsl2]` and `networkingMode=mirrored`, run `wsl --shutdown` and start WSL again. The stack then has the PC's own LAN address (`ipconfig` in Windows) |
+| Still no connection with mirrored networking | Allow the ports through the Windows firewall, in an administrator PowerShell: `New-NetFirewallHyperVRule -Name OmniMow -DisplayName OmniMow -Direction Inbound -VMCreatorId '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -Protocol TCP -LocalPorts 8000,8889,9000,9443` and `New-NetFirewallRule -DisplayName OmniMow -Direction Inbound -Protocol TCP -LocalPort 8000,8889,9000,9443 -Action Allow`. The phone must be on the same WiFi as the PC (not a guest network) |
+| Check the backend from Windows | `http://localhost:9000/docs` in a browser on the PC, and `http://<pc-ip>:9000/docs` on the phone |
+| Only 4 GB RAM / slow builds | WSL gets half the PC's RAM by default. Add `memory=8GB` under `[wsl2]` in `.wslconfig` |
+| `no model from the GitHub releases` | Expected without a model: `depth_fusion` waits. Copy `MowerAIn_seg.onnx` and run `host_setup.sh --model MowerAIn_seg.onnx`. A private repository needs a token in `/etc/omnimow/github_token` |
+| Old containers from another project (`Found orphan containers`) | Containers of an earlier setup in the same compose project. They can hold ports or talk on the same ROS network: `docker rm -f <name>` |
+
+## Software updates
+
+| Symptom | Fix |
+|---------|-----|
+| The app never shows an update | Is there a published release (not a draft or pre-release)? `sudo omnimow-update-software --check` and `cat /opt/omnimow/software_update.json`. The app only learns about it while it is connected to the mower |
+| `Could not read the latest release` | No network, or a private repository without `/etc/omnimow/github_token` |
+| `The mower is busy` | The update is refused while the mower mows or drives. Stop it or wait until it is docked |
+| `Could not check out <tag>` | Local changes in `~/omnimow` other than `omnimow.env`. `git -C ~/omnimow status`, commit or discard them |
+| `Installing <tag> failed` | See `/var/log/omnimow-update.log`. Fix it and install again, or go back: `git -C ~/omnimow checkout <old tag> && sudo bash ~/omnimow/system_setup/host_setup.sh` |
+| `omnimow.env kept as it was` | You and the release changed the same lines. Compare with `git -C ~/omnimow diff <tag> -- system_setup/omnimow.env` and add the new settings by hand |
 
 ## ESP32 / micro-ROS
 
@@ -90,7 +118,7 @@ journalctl -b | grep -i fastrpc
 |---------|-----|
 | `CUDA out of memory` | Lower `batch` in `run_training_job()` (e.g. to 4) |
 | Training does not start | The watchdog only reacts to files created in or moved into `dataset/train/images` or `labels`. Check that `data.yaml` exists |
-| `⚠️ training already running` | Only one training runs at a time. New files are included in the next round |
+| `⚠️ Træning kører allerede` (training already running) | Only one training runs at a time. New files are included in the next round |
 | Auto-annotation does not happen | It runs at 23:00 (server time) and only with images in `incoming_raw/`. Run it manually, see [Training](Training-the-AI-Model) |
 | `ModuleNotFoundError: export` | Start `mlops_master.py` from the `export_setup/` folder |
 | Export errors | See [Exporting the AI model](Exporting-the-AI-Model#export-errors) |
