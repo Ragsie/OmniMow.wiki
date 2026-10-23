@@ -2,7 +2,14 @@
 
 All configuration lives in one place: `system_setup/omnimow.env`. The file is linked to
 `/etc/omnimow/omnimow.env` and loaded by the containers (`env_file`), by `host_setup.sh`, by
-`update_model.sh` and when building the ESP32 firmware.
+`update_model.sh`, by `update_software.sh` and when building the ESP32 firmware.
+
+`host_setup.sh` also writes `/etc/omnimow/hardware.env` with the hardware it found (platform, cameras,
+AI model). The containers read it **after** `omnimow.env`. Do not edit it: set the values in
+`omnimow.env` instead; they are only found automatically while they are `auto` there.
+
+Your changes in `omnimow.env` are kept when the mower installs a software update from the app: they are
+merged with the new settings of the release (see [Installation](Installation#how-the-mower-updates)).
 
 After a change:
 
@@ -10,6 +17,13 @@ After a change:
 sudo bash ~/omnimow/system_setup/host_setup.sh     # recommended, or:
 docker compose -f ~/omnimow/system_setup/docker-compose.yml up -d --force-recreate <service>
 ```
+
+## Hardware and host
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OMNIMOW_PLATFORM` | `auto` | `auto` finds the board: `radxa` (Dragon Q6A, AI on the NPU), `x86` (mini PC, AI on the CPU), `pi` (Raspberry Pi, not tested, AI on the CPU, USB cameras only). Or set one yourself (also `generic`) |
+| `OMNIMOW_DESKTOP` | `false` | `false`: the board boots without the desktop (GNOME), which leaves its RAM and CPU to the stack. `true`: boot into the desktop again. Takes effect after running `host_setup.sh` and a reboot |
 
 ## Chassis and motors
 
@@ -27,10 +41,10 @@ docker compose -f ~/omnimow/system_setup/docker-compose.yml up -d --force-recrea
 |----------|---------|-------------|
 | `OMNIMOW_CAMERA_BASELINE` | `0.06` | Nominal baseline. Only used to sanity-check the calibration |
 | `OMNIMOW_CAMERA_HEIGHT_Z` / `_OFFSET_X` / `_PITCH_Y` | `0.10` / `0.25` / `0.0` | Camera mounting (see [Hardware](Hardware)) |
-| `OMNIMOW_CAMERA_BACKEND` | `libcamera` | `libcamera`, `gstreamer` (v4l2src) or `v4l2` (e.g. USB cameras) |
+| `OMNIMOW_CAMERA_BACKEND` | `auto` | `auto`: two USB cameras (`v4l2`) when they are plugged in, otherwise the Radxa's MIPI cameras (`libcamera`). Or set `libcamera`, `gstreamer` (v4l2src) or `v4l2` (e.g. USB cameras) |
 | `OMNIMOW_CAMERA_ID_LEFT` / `_RIGHT` | device tree paths | libcamera IDs (`cam -l`). Swap them if the calibration reports "Left and right camera are swapped" |
 | `OMNIMOW_CAMERA_UPSIDE_DOWN` | `true` | The camera pair is mounted upside down. **Recalibrate after changing it** |
-| `OMNIMOW_CAMERA_DEVICE_LEFT` / `_RIGHT` | `/dev/video2` / `3` | Only for `gstreamer`/`v4l2` |
+| `OMNIMOW_CAMERA_DEVICE_LEFT` / `_RIGHT` | empty | Only for `gstreamer`/`v4l2`, e.g. `/dev/video2` / `/dev/video3`. Empty: USB cameras are found by the USB port they are in (`/dev/v4l/by-path/...`). If left and right are swapped, swap the USB plugs |
 | `OMNIMOW_CAMERA_SENSOR_WIDTH` / `_HEIGHT` | `1920` / `1080` | Sensor format when GPU scaling is off |
 | `OMNIMOW_CAMERA_FORMAT` | empty | Empty = the camera chooses. `NV12` on Radxa OS (Qualcomm camera stack) |
 | `LIBCAMERA_SOFTISP_MODE` | `gpu` | Debayer on the Adreno GPU (3-5 ms) or `cpu` (12-25 ms) |
@@ -78,6 +92,13 @@ Docking (has defaults in the code and can be added to `omnimow.env`):
 | `OMNIMOW_STREAM_PORT` | `8889` | Port of `video_stream`. The app connects to `ws://<mower-ip>:8889/webrtc`, so only change it together with the app |
 | `OMNIMOW_STREAM_OVERLAY` | `true` | Draw the AI detections (box, class, score) on the image |
 
+## Software updates
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OMNIMOW_SOFTWARE_REPO` | `Ragsie/OmniMow` | GitHub repository whose newest release the mower offers as an update in the app. **Point it at your own fork** |
+| `OMNIMOW_SOFTWARE_CHECK_MIN` | `60` | Minutes between checks for a new release |
+
 ## Portainer
 
 | Variable | Default | Description |
@@ -89,13 +110,16 @@ Docking (has defaults in the code and can be added to `omnimow.env`):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OMNIMOW_MODEL_REPO` | `Ragsie/testing` | GitHub repository whose newest release the model is fetched from. **Point it at your own repository if you train your own model** |
-| `OMNIMOW_MODEL_ASSET` | `MowerAIn_seg_htp_context.bin` | File name of the release asset |
+| `OMNIMOW_MODEL_REPO` | `Ragsie/OmniMow` | GitHub repository whose newest release with a model the model is fetched from. **Point it at your own repository if you train your own model** |
+| `OMNIMOW_MODEL_ASSET` | `MowerAIn_seg_htp_context.bin` | File name of the release asset for the Radxa NPU (QNN context binary) |
+| `OMNIMOW_MODEL_ASSET_ONNX` | `MowerAIn_seg.onnx` | File name of the release asset for the CPU (x86, Raspberry Pi) |
 | `OMNIMOW_MODEL_CHECK_MIN` | `60` | Minutes between checks for a new model |
 | `OMNIMOW_NFS_SERVER_IP` | empty | IP of the training server. Empty = images are kept locally |
 | `OMNIMOW_NFS_SHARE` | `/mnt/nfs/omnimow_raw` | NFS share mounted on `/opt/omnimow/incoming_raw` |
 
-If your model repository is private, put a GitHub token with read access in `/etc/omnimow/github_token`:
+Each mower installs the file that suits its hardware, so attach both to a release.
+
+If your model or software repository is private, put a GitHub token with read access in `/etc/omnimow/github_token`:
 
 ```bash
 echo "github_pat_xxx" | sudo tee /etc/omnimow/github_token > /dev/null
