@@ -47,7 +47,7 @@ rebuilds it with off-the-shelf components:
 1. [Architecture](Architecture): how the parts fit together (containers, ROS topics, data flow)
 2. [Hardware](Hardware): parts list, wiring and ESP32 pins
 3. [Installation](Installation): from a new board to a running stack with one script, and software updates
-4. [Configuration](Configuration): every setting in `omnimow.env`
+4. [Configuration](Configuration): every setting, and your own robot's measurements in `robot.env`
 5. [Stereo calibration](Stereo-Calibration): calibrating the cameras on first boot
 6. [ESP32 firmware](ESP32-Firmware): build and flash the two microcontrollers
 
