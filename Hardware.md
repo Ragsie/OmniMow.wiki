@@ -43,12 +43,14 @@ chassis are removed.
 
 * Each ESP32 has its own CAN bus: the Drive bus with VESC 1 and 2, the Cutter bus with VESC 3.
 * Set the VESC IDs in VESC Tool so they match `OMNIMOW_VESC_LEFT_ID` / `OMNIMOW_VESC_RIGHT_ID` in
-  `omnimow.env` (the blade is fixed at ID 3 in `Cutter_Controller/src/main.cpp`).
+  `robot.env` (the blade is fixed at ID 3 in `Cutter_Controller/src/main.cpp`). `configure_robot.sh`
+  asks for them, see [Configuration](Configuration#your-own-robot-configure_robotsh).
 * Remember 120 Ω termination at both ends of each bus.
 
 ## Camera mounting
 
-The camera position relative to the robot's centre of rotation (`base_link`) is set in `omnimow.env`:
+The camera position relative to the robot's centre of rotation (`base_link`). The defaults below are the
+Worx test rig; `configure_robot.sh` asks for your own (in cm and degrees) and saves them in `robot.env`:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
