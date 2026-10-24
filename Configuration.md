@@ -1,22 +1,79 @@
-# Configuration (`omnimow.env`)
+# Configuration (`omnimow.env` and `robot.env`)
 
-All configuration lives in one place: `system_setup/omnimow.env`. The file is linked to
-`/etc/omnimow/omnimow.env` and loaded by the containers (`env_file`), by `host_setup.sh`, by
-`update_model.sh`, by `update_software.sh` and when building the ESP32 firmware.
+The settings are read from three files, in this order. A value in a later file wins:
 
-`host_setup.sh` also writes `/etc/omnimow/hardware.env` with the hardware it found (platform, cameras,
-AI model). The containers read it **after** `omnimow.env`. Do not edit it: set the values in
-`omnimow.env` instead; they are only found automatically while they are `auto` there.
+| File | Contents | Who changes it |
+|------|----------|----------------|
+| `system_setup/omnimow.env` | **The defaults** (Worx Landroid M600 Plus). Linked to `/etc/omnimow/omnimow.env` | The project. **Do not edit it on the mower**: a software update replaces it with the release's version |
+| `/etc/omnimow/robot.env` | **This mower's own values**: its measurements, other cameras, your fork, a training server ... | You, with `configure_robot.sh` or an editor. Outside the repository, so **software updates never touch it** |
+| `/etc/omnimow/hardware.env` | The hardware `host_setup.sh` found (platform, cameras, AI model) | `host_setup.sh`. Do not edit it: set the values in `robot.env`; they are only found automatically while they are `auto` |
 
-Your changes in `omnimow.env` are kept when the mower installs a software update from the app: they are
-merged with the new settings of the release (see [Installation](Installation#how-the-mower-updates)).
+They are loaded by the containers (`env_file`), by `host_setup.sh`, by `update_model.sh` and by
+`update_software.sh`. `robot.env` only needs the settings that differ from `omnimow.env`; everything it
+leaves out keeps following the defaults of new releases. The tables below show every setting and its
+default in `omnimow.env`; to change one, put it in `robot.env`.
 
-After a change:
+> Mowers installed before `robot.env` existed: values you changed in `omnimow.env` are moved to
+> `robot.env` automatically the next time `host_setup.sh` or a software update runs, and
+> `omnimow.env` is restored.
+
+## Your own robot (`configure_robot.sh`)
+
+On the first installation from a terminal, `host_setup.sh` asks which robot it is set up for:
+
+```
+OmniMow robot setup - saved in /etc/omnimow/robot.env (software updates keep it)
+  1) Worx Landroid M600 Plus - the defaults in omnimow.env, nothing to measure
+  2) My own robot - enter its measurements
+```
+
+With **2** it asks for the measurements in **centimetres**, measured from the middle between the two
+drive wheels (where the robot turns). Enter keeps the value in brackets, and `0,40` works as well as
+`0.40`:
+
+| Question | Setting |
+|----------|---------|
+| Track width (centre of the left to centre of the right drive wheel) | `OMNIMOW_TRACK_WIDTH` |
+| Body length in front of / behind the drive wheel axle, body width | `OMNIMOW_FOOTPRINT` |
+| Cutting width | `OMNIMOW_CUT_WIDTH` |
+| Extra distance Nav2 keeps from obstacles (more when the blade is at the edge) | `OMNIMOW_NAV2_INFLATION_RADIUS` |
+| Camera height, distance in front of the axle, tilt in degrees, lens distance in mm, upside down | `OMNIMOW_CAMERA_HEIGHT_Z`, `_OFFSET_X`, `_PITCH_Y`, `_BASELINE`, `_UPSIDE_DOWN` |
+| CAN IDs of the drive VESCs, blade ERPM | `OMNIMOW_VESC_LEFT_ID` / `_RIGHT_ID`, `OMNIMOW_CUTTER_ERPM` |
+
+Worked out from the answers: the Nav2 outline (`OMNIMOW_FOOTPRINT`), the circle around it
+(`OMNIMOW_ROBOT_RADIUS`), the inflation (robot radius + the extra distance) and the distance to the lawn
+edge during automatic mapping (`OMNIMOW_EDGE_DISTANCE` = half the width + 8 cm). With the Worx
+measurements this gives the defaults.
+
+Without a terminal (a software update from the app, cloud-init) nothing is asked and the defaults are
+used.
+
+### Changing something later
+
+```bash
+cd ~/omnimow
+sudo bash system_setup/host_setup.sh --configure                 # the questions again, then apply
+sudo bash system_setup/configure_robot.sh                        # only the questions
+sudo bash system_setup/configure_robot.sh --set OMNIMOW_SLAM_MODE=localization OMNIMOW_CAMERA_HEIGHT_Z=0.12
+sudo bash system_setup/configure_robot.sh --show                 # what robot.env sets
+sudo nano /etc/omnimow/robot.env                                 # or edit it: copy the line from omnimow.env
+```
+
+Any setting from `omnimow.env` can go in `robot.env`, not only the measurements.
+
+### Applying a change
 
 ```bash
 sudo bash ~/omnimow/system_setup/host_setup.sh     # recommended, or:
 docker compose -f ~/omnimow/system_setup/docker-compose.yml up -d --force-recreate <service>
 ```
+
+Platform, cameras, desktop, Portainer, training server and the update intervals need `host_setup.sh`.
+
+* **Track width or VESC IDs** changed: [flash the drive ESP32](ESP32-Firmware) again, they are built
+  into its firmware.
+* **Camera mounting** changed (upside down, lens distance, GPU scaling): delete the calibration and
+  [recalibrate](Stereo-Calibration).
 
 ## Hardware and host
 
@@ -81,7 +138,7 @@ docker compose -f ~/omnimow/system_setup/docker-compose.yml up -d --force-recrea
 | `OMNIMOW_EDGE_DISTANCE` | `0.28` | Distance to the lawn edge during automatic mapping |
 | `OMNIMOW_AUTO_MAP_MAX_MIN` | `60` | Maximum time for one automatic mapping loop (min) |
 
-Docking (has defaults in the code and can be added to `omnimow.env`):
+Docking (has defaults in the code and can be added to `robot.env`):
 `OMNIMOW_DOCK_STAGING_X` / `_Y` / `_YAW` (staging pose in front of the charging station on the map),
 `OMNIMOW_DOCK_SPEED` (`0.05` m/s), `OMNIMOW_DOCK_MAX_DISTANCE` (`2.0` m).
 
