@@ -3,7 +3,7 @@
 All the mower software is installed with one script: `system_setup/host_setup.sh`. It finds out which
 hardware it runs on, prepares the board (NPU access, cameras, Docker, AI model), trims the host so the
 stack gets its resources, and builds and starts the whole ROS 2 stack. You can run the script again at
-any time, e.g. after you have changed `omnimow.env`.
+any time, e.g. after you have changed `/etc/omnimow/robot.env` (see [Configuration](Configuration)).
 
 ## Requirements
 
@@ -46,16 +46,28 @@ sudo bash system_setup/host_setup.sh --reboot
 |------|---------|
 | `--model FILE\|URL` | Install this model instead of the newest GitHub release. It is only replaced by a release published later. The file type must suit the hardware: `.bin` on the Radxa, `.onnx` elsewhere |
 | `--reboot` | Reboot at the end. Needed once for the new groups and the cameras' device tree |
+| `--configure` | Ask for the robot's measurements again (see [Your own robot](#your-own-robot)) |
 | `--user NAME` | The account to set up. Otherwise found automatically (the one that ran sudo, or the one logged in on the screen) |
 
 The first installation takes a long time (FusionCore, libcamera, RTAB-Map and Nav2 are built from
 source). Everything is logged to `/var/log/omnimow-install.log`.
 
+### Your own robot
+
+At the start of the first installation the script asks which robot it is for: **1** the Worx Landroid
+M600 Plus (the defaults, nothing to measure) or **2** your own robot. With 2 you enter its measurements in
+centimetres: track width, body length in front of and behind the drive wheel axle, width, cutting
+width, where the cameras sit and the VESC IDs. Have a tape measure ready.
+
+The answers are saved in `/etc/omnimow/robot.env`, which software updates never change. Run the
+questions again with `sudo bash system_setup/host_setup.sh --configure`. Everything about it:
+[Configuration](Configuration#your-own-robot-configure_robotsh).
+
 ## Supported hardware
 
 The script finds the board and the cameras by itself while `OMNIMOW_PLATFORM` and
-`OMNIMOW_CAMERA_BACKEND` are `auto` in `omnimow.env` (the default), and writes what it found to
-`/etc/omnimow/hardware.env`. The containers read that file after `omnimow.env`.
+`OMNIMOW_CAMERA_BACKEND` are `auto` (the default), and writes what it found to
+`/etc/omnimow/hardware.env`. The containers read that file after `omnimow.env` and `robot.env`.
 
 | Platform | Found by | AI model | Cameras |
 |----------|----------|----------|---------|
@@ -68,7 +80,8 @@ The script finds the board and the cameras by itself while `OMNIMOW_PLATFORM` an
   right camera are swapped"*, swap the two USB plugs.
 * The NPU setup (step 3) and the camera device tree (step 4) only run on the Radxa with MIPI cameras.
 * To choose yourself, set `OMNIMOW_PLATFORM` (`radxa`, `x86`, `pi`, `generic`) or
-  `OMNIMOW_CAMERA_BACKEND` (`libcamera`, `gstreamer`, `v4l2`) in `omnimow.env` and run the script again.
+  `OMNIMOW_CAMERA_BACKEND` (`libcamera`, `gstreamer`, `v4l2`) in `robot.env` and run the script again,
+  e.g. `sudo bash ~/omnimow/system_setup/configure_robot.sh --set OMNIMOW_CAMERA_BACKEND=v4l2`.
 
 ```bash
 cat /etc/omnimow/hardware.env    # what the script found
@@ -78,7 +91,7 @@ cat /etc/omnimow/hardware.env    # what the script found
 
 | Step | Contents |
 |------|----------|
-| **1/9 Configuration** | Links `system_setup/omnimow.env` to `/etc/omnimow/omnimow.env` and loads it. Finds the platform, the AI model and the cameras and writes `/etc/omnimow/hardware.env` |
+| **1/9 Configuration** | Links `system_setup/omnimow.env` to `/etc/omnimow/omnimow.env`. Moves values changed by hand in `omnimow.env` to `/etc/omnimow/robot.env`, asks for the robot's measurements on the first installation (or with `--configure`) and loads both files. Finds the platform, the AI model and the cameras and writes `/etc/omnimow/hardware.env` |
 | **2/9 Packages** | Only what the host needs: `curl git udev openssh-server` (`nfs-common` only with a training server). On the Radxa FastRPC (keeps the package family the image ships) and `libcamera-tools`. Tools older versions installed (`can-utils`, `v4l-utils`, GStreamer) are removed at the end unless something needs them: the containers bring their own |
 | **3/9 NPU access** | Radxa only: starts `cdsprpcd`/`adsprpcd`, creates udev rules for `/dev/fastrpc-*` and `/dev/dma_heap/*` and adds the user to `fastrpc`, `dmaheap`, `video` and `render`. Elsewhere only `video` and `render` |
 | **4/9 Hardware** | **Cameras (Radxa, MIPI):** on systemd-boot images a board `.dtb` with the two IMX219s is built, plus an extra boot menu entry "OmniMow cameras" (redone for every new kernel). On Radxa OS the cameras must be enabled in `rsetup`. **ESP32:** udev rule `/etc/udev/rules.d/99-omnimow.rules`. Puts the CPU/GPU in performance mode at every boot |
@@ -91,7 +104,7 @@ cat /etc/omnimow/hardware.env    # what the script found
 ### The desktop
 
 The desktop (GNOME) costs RAM and CPU the stack needs, so the board starts without it after the next
-reboot. Nothing is uninstalled. To get it back, set `OMNIMOW_DESKTOP=true` in `omnimow.env`, run the
+reboot. Nothing is uninstalled. To get it back, set `OMNIMOW_DESKTOP=true` in `robot.env`, run the
 script again and reboot. Until the reboot a running desktop session is left alone.
 
 ## 3. Reboot
@@ -164,7 +177,7 @@ docker compose -f ~/omnimow/system_setup/docker-compose.yml --profile esp32 up -
 
 ## 7. Training server (optional)
 
-To use active learning, set `OMNIMOW_NFS_SERVER_IP` and `OMNIMOW_NFS_SHARE` in `omnimow.env` and run
+To use active learning, set `OMNIMOW_NFS_SERVER_IP` and `OMNIMOW_NFS_SHARE` in `robot.env` and run
 `host_setup.sh` again. The share is then mounted on `/opt/omnimow/incoming_raw`. See
 [Training server](Training-Server).
 
@@ -194,9 +207,9 @@ the newest release that **has** one (see [Deploying the AI model](Deploying-the-
 3. When you tap **Install update**, `app_backend` writes `/opt/omnimow/update_request`, and
    `omnimow-software-update.path` starts `omnimow-update-software --request` on the host. The update is
    refused while the mower mows or drives.
-4. The release tag is checked out in `~/omnimow`. **Your changes in `omnimow.env` are kept** and merged
-   with the new settings of the release; if both changed the same line, your file is kept as it was and
-   the app says so.
+4. The release tag is checked out in `~/omnimow`, including the release's `omnimow.env` with the new
+   defaults. **Your settings are in `/etc/omnimow/robot.env` and stay as they are**; values you changed
+   in `omnimow.env` itself are moved there first.
 5. `host_setup.sh` runs again: changed images are rebuilt and their containers recreated. The app
    reconnects by itself and shows whether the update worked.
 
