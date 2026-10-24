@@ -12,7 +12,7 @@ normal stereo node once the calibration is saved.
 * Print at **100 % scale** (not "fit to page"), measure one square to check, and glue the paper
   completely flat onto cardboard or a board
 
-If you use a different board, set `OMNIMOW_CALIB_BOARD_COLS`, `_ROWS` and `_SQUARE` in `omnimow.env`.
+If you use a different board, set `OMNIMOW_CALIB_BOARD_COLS`, `_ROWS` and `_SQUARE` in `robot.env` (see [Configuration](Configuration)).
 
 ## 2. Calibrate
 
