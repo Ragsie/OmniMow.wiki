@@ -38,10 +38,10 @@ journalctl -b | grep -i fastrpc
 | Symptom | Fix |
 |---------|-----|
 | `found 0 of 2 USB cameras` during the installation | Plug in both USB cameras and run `host_setup.sh` again. Check with `ls -l /dev/v4l/by-path/` |
-| The wrong cameras are used (USB instead of MIPI or the other way round) | See `/etc/omnimow/hardware.env`. Set `OMNIMOW_CAMERA_BACKEND` in `omnimow.env` yourself and run `host_setup.sh` again |
+| The wrong cameras are used (USB instead of MIPI or the other way round) | See `/etc/omnimow/hardware.env`. Set `OMNIMOW_CAMERA_BACKEND` yourself (`sudo bash ~/omnimow/system_setup/configure_robot.sh --set OMNIMOW_CAMERA_BACKEND=v4l2`) and run `host_setup.sh` again |
 | `cam -l` finds 0 or 1 camera | Reboot after `host_setup.sh`. systemd-boot image: pick "OmniMow cameras" in the boot menu. Radxa OS: enable both IMX219 overlays in `rsetup`. Check the ribbon cables (CAM2 = right, CAM3 = left) |
 | The board does not boot with the camera entry | Pick the normal entry in the boot menu and run `sudo /usr/local/lib/omnimow/camera/install_camera_dtb.sh --remove` |
-| The cameras don't open with `LIBCAMERA_SOFTISP_MODE=gpu` | Set `cpu` in `omnimow.env` |
+| The cameras don't open with `LIBCAMERA_SOFTISP_MODE=gpu` | `sudo bash ~/omnimow/system_setup/configure_robot.sh --set LIBCAMERA_SOFTISP_MODE=cpu` and run `host_setup.sh` again |
 | `Left and right camera are swapped` | MIPI: swap `OMNIMOW_CAMERA_ID_LEFT` and `_RIGHT`, or fix `OMNIMOW_CAMERA_UPSIDE_DOWN`. USB: swap the two USB plugs |
 | The calibration keeps failing | See `/opt/omnimow/calibration/status.json`. Print the board at 100 %, hold it still and cover the whole image. See [Stereo calibration](Stereo-Calibration) |
 | Poor depth / obstacles in the wrong place | Recalibrate. Check `OMNIMOW_CAMERA_HEIGHT_Z`, `_OFFSET_X` and `_PITCH_Y` |
@@ -66,7 +66,7 @@ journalctl -b | grep -i fastrpc
 | `'docker compose' is missing` | Install `docker-compose-v2` or `docker-compose-plugin` |
 | The disk fills up | Log rotation only applies to new containers: `$COMPOSE up -d --force-recreate`. Clean up with `docker system prune` |
 | Portainer says "timed out" | `docker restart portainer`, and create the admin user within 5 minutes |
-| No screen output / the desktop is gone | On purpose: the board boots without the desktop. Log in over SSH. `OMNIMOW_DESKTOP=true` in `omnimow.env`, `host_setup.sh` and a reboot bring it back |
+| No screen output / the desktop is gone | On purpose: the board boots without the desktop. Log in over SSH. `OMNIMOW_DESKTOP=true` in `robot.env`, `host_setup.sh` and a reboot bring it back |
 | Cannot log in over SSH | Check `systemctl status ssh` on the console (keyboard + screen still give a text login) |
 
 ## Testing on a PC with WSL (Windows)
@@ -89,9 +89,11 @@ The stack can be tried on an x86 PC in WSL 2 (Ubuntu 24.04), without cameras, NP
 | The app never shows an update | Is there a published release (not a draft or pre-release)? `sudo omnimow-update-software --check` and `cat /opt/omnimow/software_update.json`. The app only learns about it while it is connected to the mower |
 | `Could not read the latest release` | No network, or a private repository without `/etc/omnimow/github_token` |
 | `The mower is busy` | The update is refused while the mower mows or drives. Stop it or wait until it is docked |
-| `Could not check out <tag>` | Local changes in `~/omnimow` other than `omnimow.env`. `git -C ~/omnimow status`, commit or discard them |
+| `Could not check out <tag>` | Local changes in `~/omnimow` (changes in `omnimow.env` are moved to `robot.env` by themselves). `git -C ~/omnimow status`, commit or discard them |
 | `Installing <tag> failed` | See `/var/log/omnimow-update.log`. Fix it and install again, or go back: `git -C ~/omnimow checkout <old tag> && sudo bash ~/omnimow/system_setup/host_setup.sh` |
-| `omnimow.env kept as it was` | You and the release changed the same lines. Compare with `git -C ~/omnimow diff <tag> -- system_setup/omnimow.env` and add the new settings by hand |
+| `Could not move the changes in omnimow.env to /etc/omnimow/robot.env` | See `/var/log/omnimow-update.log`. Run `sudo bash ~/omnimow/system_setup/configure_robot.sh --migrate` to see the error |
+| A setting changed in `omnimow.env` has no effect | `robot.env` is read after `omnimow.env` and wins. `sudo bash ~/omnimow/system_setup/configure_robot.sh --show`, and change it there |
+| My settings were gone after an update | Settings in `omnimow.env` are replaced by the release's defaults; only `/etc/omnimow/robot.env` is kept. Put them there with `configure_robot.sh` |
 
 ## ESP32 / micro-ROS
 
