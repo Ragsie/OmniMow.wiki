@@ -42,15 +42,18 @@ Requires [PlatformIO](https://platformio.org/) (VS Code extension or CLI). micro
 transport) is fetched automatically through `micro_ros_platformio`.
 
 The Drive Controller reads `OMNIMOW_TRACK_WIDTH`, `OMNIMOW_VESC_LEFT_ID` and `OMNIMOW_VESC_RIGHT_ID` from
-the environment at build time, so load `omnimow.env` first:
+the environment at build time, so load `omnimow.env` and your `robot.env` first:
 
 ```bash
 cd ~/omnimow
-set -a; . system_setup/omnimow.env; set +a
+set -a; . system_setup/omnimow.env; [ -f /etc/omnimow/robot.env ] && . /etc/omnimow/robot.env; set +a
 
 pio run -d esp32_code/Drive_Controller  -t upload --upload-port /dev/ttyUSB0
 pio run -d esp32_code/Cutter_Controller -t upload --upload-port /dev/ttyUSB1
 ```
+
+Building on a PC instead of the mower? Copy `/etc/omnimow/robot.env` from the mower and load it the same
+way, otherwise the firmware gets the Worx track width and VESC IDs.
 
 Stop the micro-ROS agents while you flash on the Radxa, because they hold the serial port:
 
