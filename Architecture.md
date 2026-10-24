@@ -34,7 +34,7 @@ OmniMow has three layers:
 ## Docker containers
 
 All services are defined in `system_setup/docker-compose.yml` and run with `network_mode: host`,
-`restart: unless-stopped` and `ROS_DOMAIN_ID=1`. They read their settings from `system_setup/omnimow.env`.
+`restart: unless-stopped` and `ROS_DOMAIN_ID=1`. They read their settings from `system_setup/omnimow.env` (defaults), `/etc/omnimow/robot.env` (this mower's values) and `/etc/omnimow/hardware.env`.
 
 | Service | Folder | Job |
 |---------|--------|-----|
@@ -124,6 +124,7 @@ See [Mapping and mowing](Mapping-and-Mowing).
 | `software_update.json` | Installed version, newest release and update progress (shown in the app) |
 | `update_request`, `check_request` | Written by `app_backend` when the app asks to install or check for an update |
 
-Outside `/opt/omnimow`: `/etc/omnimow/omnimow.env` (link to the repository's `omnimow.env`),
+Outside `/opt/omnimow`: `/etc/omnimow/omnimow.env` (link to the repository's `omnimow.env`, the
+defaults), `/etc/omnimow/robot.env` (this mower's own settings, kept by software updates),
 `/etc/omnimow/hardware.env` (platform, cameras and model found by `host_setup.sh`) and the repository
 itself in `~/omnimow`, which a software update checks out at the release tag.
