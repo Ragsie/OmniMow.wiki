@@ -142,7 +142,7 @@ for the mower's IP. With a plain Linux NFS server:
 sudo exportfs -ra
 ```
 
-**On the mower** (`omnimow.env`):
+**On the mower** (`/etc/omnimow/robot.env`):
 ```bash
 OMNIMOW_NFS_SERVER_IP="192.168.1.100"
 OMNIMOW_NFS_SHARE="/mnt/Meta-pool/yolo_training/incoming_raw"
