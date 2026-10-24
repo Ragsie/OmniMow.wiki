@@ -62,7 +62,7 @@ because it compares the asset ID and update time, not just the tag.
 ## 2. Use your own repository for models
 
 If you train your own model, have the mower fetch it from your repository instead of the default. In
-`system_setup/omnimow.env`:
+`/etc/omnimow/robot.env` (or with `configure_robot.sh --set`, see [Configuration](Configuration)):
 
 ```bash
 OMNIMOW_MODEL_REPO="<your-user>/<your-repo>"
@@ -72,8 +72,8 @@ OMNIMOW_MODEL_CHECK_MIN=60
 ```
 
 and run `sudo bash ~/omnimow/system_setup/host_setup.sh` again (the timer gets the new interval).
-`omnimow.env` is linked to `/etc/omnimow/omnimow.env`, so `update_model.sh` uses the new values right
-away.
+`update_model.sh` reads `robot.env` itself, so it uses the new values right away, and software updates
+keep them.
 
 ### Private repository
 Put a GitHub token with **read access to the repository contents** (fine-grained token: *Contents:
