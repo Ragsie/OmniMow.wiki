@@ -1,8 +1,9 @@
 # Deploying the AI model
 
 The mower fetches its AI model by itself from **the newest GitHub release with a model** of the
-`OMNIMOW_MODEL_REPO` repository. So you roll out a new model by **publishing a release with the model
-files attached**, and the mower swaps it in while it is running.
+repository the mower was installed from (or `OMNIMOW_MODEL_REPO`, see below). So you roll out a new
+model by **publishing a release with the model files attached**, and the mower swaps it in while it is
+running.
 
 Each mower fetches the file that suits its hardware (see [Installation](Installation#supported-hardware)):
 
@@ -59,9 +60,10 @@ Add the files to an existing release with
 If you replace the asset with a new model within the **same** release, the mower notices that too,
 because it compares the asset ID and update time, not just the tag.
 
-## 2. Use your own repository for models
+## 2. Use another repository for models
 
-If you train your own model, have the mower fetch it from your repository instead of the default. In
+The mower fetches models from the same repository as its software: the one it was installed from, or
+`OMNIMOW_SOFTWARE_REPO`. If you publish your models in another repository, point the mower at it. In
 `/etc/omnimow/robot.env` (or with `configure_robot.sh --set`, see [Configuration](Configuration)):
 
 ```bash

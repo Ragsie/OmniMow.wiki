@@ -49,8 +49,8 @@ sudo bash system_setup/host_setup.sh --reboot
 | `--configure` | Ask for the robot's measurements again (see [Your own robot](#your-own-robot)) |
 | `--user NAME` | The account to set up. Otherwise found automatically (the one that ran sudo, or the one logged in on the screen) |
 
-The first installation takes a long time (FusionCore, libcamera, RTAB-Map and Nav2 are built from
-source). Everything is logged to `/var/log/omnimow-install.log`.
+The first installation takes a long time (FusionCore and libcamera are built from source; RTAB-Map
+and Nav2 come as packages). Everything is logged to `/var/log/omnimow-install.log`.
 
 ### Your own robot
 
@@ -194,6 +194,11 @@ looks for a new release by itself and the app tells you about it; you install it
 * Or push a tag from main: `git tag v1.2.0 && git push origin v1.2.0`.
 * Or make the release by hand on GitHub (*Releases → Draft a new release*, target `main`).
 
+The mower takes its updates from **the GitHub repository it was installed from** (the origin of the
+clone in `~/omnimow`): a mower installed from a fork gets the fork's releases. Set
+`OMNIMOW_SOFTWARE_REPO` in `robot.env` to use another repository (see
+[Configuration](Configuration#software-updates)).
+
 Drafts and pre-releases are ignored. A release without model files is fine: the AI model is updated from
 the newest release that **has** one (see [Deploying the AI model](Deploying-the-AI-Model)).
 
@@ -201,7 +206,8 @@ the newest release that **has** one (see [Deploying the AI model](Deploying-the-
 
 1. `omnimow-software-check.timer` runs `omnimow-update-software --check` 3 minutes after boot and then
    every `OMNIMOW_SOFTWARE_CHECK_MIN` minutes (60). It compares the checkout in `~/omnimow` with the
-   newest release of `OMNIMOW_SOFTWARE_REPO` and writes the result to `/opt/omnimow/software_update.json`.
+   newest release of the repository the mower was installed from (`OMNIMOW_SOFTWARE_REPO` if set) and
+   writes the result to `/opt/omnimow/software_update.json`.
 2. `app_backend` sends it to the app (`software_update` in the status). The app shows a notification and
    an update icon (see the app wiki: *Settings and App Updates*).
 3. When you tap **Install update**, `app_backend` writes `/opt/omnimow/update_request`, and
@@ -210,8 +216,16 @@ the newest release that **has** one (see [Deploying the AI model](Deploying-the-
 4. The release tag is checked out in `~/omnimow`, including the release's `omnimow.env` with the new
    defaults. **Your settings are in `/etc/omnimow/robot.env` and stay as they are**; values you changed
    in `omnimow.env` itself are moved there first.
-5. `host_setup.sh` runs again: changed images are rebuilt and their containers recreated. The app
-   reconnects by itself and shows whether the update worked.
+5. `host_setup.sh` runs again: changed images are rebuilt and their containers recreated.
+6. **The mower reboots by itself.** While the containers restart, the heartbeat from `app_backend` is
+   gone, so the drive ESP32 switches off the motor relay and locks its emergency stop: the mower cannot
+   drive anywhere while its software changes. After a successful update the board reboots, and before
+   the containers start, `omnimow-esp32-reset.service` restarts both ESP32s through their USB serial
+   ports. The mower is then ready to drive again; the app reconnects once it is back.
+
+> Restarting the ESP32s uses the boards' auto-reset circuit (RTS → EN, as for flashing). If your boards
+> do not have one, switch the mower off and on after an update instead. By hand:
+> `sudo omnimow-reset-esp32`.
 
 ```bash
 sudo omnimow-update-software --check      # look for a new release now
@@ -227,22 +241,30 @@ repository put a GitHub token with read access in `/etc/omnimow/github_token` (`
 
 ```bash
 cd ~/omnimow
-git pull            # or: git checkout <tag>
+git checkout main && git pull    # or: git checkout <tag>
 sudo bash system_setup/host_setup.sh
 ```
+
+After an update from the app the checkout is on a release tag (detached HEAD), where a bare `git pull`
+does not work: check out `main` first.
 
 The images are rebuilt, and only the changed containers are recreated.
 
 ### Prebuilt images (GHCR)
 
 GitHub Actions (`.github/workflows/docker_build.yml`) builds arm64 images of `stereo_vision`,
-`depth_fusion`, `docking_control`, `app_backend`, `rosbridge_websocket` and `video_stream` on every push to `main` and
-publishes them as `ghcr.io/<owner>/<repo>/<service>:latest`.
+`depth_fusion`, `docking_control`, `app_backend`, `rosbridge_websocket` and `video_stream` on every push
+to `main` and publishes them as `ghcr.io/<owner>/<repo>/<service>:latest`. The mower does not use them
+yet: `docker-compose.yml` builds every image on the mower.
+
+> In a **private** repository (e.g. a private fork) this workflow and the code check
+> (`code_check.yml`) only run when you start them (**Actions → … → Run workflow**), so they use no
+> Actions minutes by themselves. Public repositories have free minutes and run them on every push.
 
 ## Useful commands
 
 ```bash
-COMPOSE="docker compose -f ~/omnimow/system_setup/docker-compose.yml"
+COMPOSE="docker compose -f $HOME/omnimow/system_setup/docker-compose.yml"
 $COMPOSE ps                      # status
 $COMPOSE logs -f stereo_vision   # log of one container
 $COMPOSE restart depth_fusion    # restart one container

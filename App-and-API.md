@@ -4,8 +4,8 @@
 
 The **[OmniMow App](https://github.com/Ragsie/OmniMow_App)** (Flutter) shows status, battery, calibration,
 zones and missions in real time, can start and stop mowing, shows the camera live with the AI
-detections, and tells you about new mower software, which it can install on the mower. It connects to the mower's `app_backend` (port 9000), `rosbridge` (port 8000) and
-`video_stream` (port 8889) on your local network. The app has its own
+detections, and tells you about new mower software, which it can install on the mower. It connects to the mower's `app_backend` (port 9000) and `video_stream` (port 8889) on
+your local network; `rosbridge` (port 8000) is there for your own tools. The app has its own
 [wiki](https://github.com/Ragsie/OmniMow_App/wiki).
 
 ## Ports on the mower
@@ -45,9 +45,22 @@ curl -X POST http://<mower-ip>:9000/api/mowing/start
 
 ## WebSocket `/ws`
 
-* The mower sends a **status JSON every 2 seconds** (and right after connecting): battery, state,
+* The mower sends a **status JSON at least every 2 seconds** (also right after connecting and when
+  telemetry changes, at most about twice a second): battery, state,
   mission, blade, power consumption, statistics, system (CPU temperature and load, RAM, WiFi RSSI, free
-  disk, rain), calibration and `software_update` (below).
+  disk, rain), calibration, `map` and `software_update` (below).
+* `map`: where the robot and the charging station are on the SLAM map (metres, radians; `null` until
+  known), and where the station is seen from the robot. The station's position is saved by the mower
+  itself each time it docks or leaves the dock:
+  ```json
+  "map": {"frame": "map", "robot": [3.21, -1.05, 1.571], "dock": [0.0, 0.0, 0.0],
+          "dock_from_robot": {"distance_m": 3.38, "bearing_rad": 1.254}}
+  ```
+  `bearing_rad` is measured from the robot's heading: 0 = straight ahead, positive = to the left.
+* `system.schedule`: the saved weekly schedule. `system.rain_delay`: the drying timer after rain
+  (`is_delayed`, `remaining_seconds`) and the drying time `duration_seconds`.
+* `mission.active` is `true` while a mission or lawn mapping runs, and while the mower drives home on
+  its own.
 * The app can send commands:
   ```json
   {"command": "start"}      // also "stop", "home", "auto_map"
@@ -79,7 +92,7 @@ curl -X POST http://<mower-ip>:9000/api/mowing/start
 | `up_to_date` | The newest release is installed (or the checkout is newer) |
 | `available` | A newer release can be installed (`available` is `true`) |
 | `requested` | The app asked for the update; the host starts it within seconds |
-| `installing` | The release is being installed. The services restart at the end, so the app loses the connection for a while |
+| `installing` | The release is being installed. At the end the mower reboots, so the app loses the connection for a while |
 | `failed` | Installing failed; `message` says why (log: `/var/log/omnimow-update.log`) |
 | `error` | The check failed (no network, no release, private repository without a token) |
 | `unknown` | No check has run yet |

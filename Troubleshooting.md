@@ -14,6 +14,7 @@ or Portainer at `https://<mower-ip>:9443`.
 
 | Symptom | Cause / fix |
 |---------|-------------|
+| Mission state `PAUSED: No AI vision (is depth_fusion running?) - waiting` | `depth_fusion` sends no `/vision/hazard` (container down, no model, inference errors). The blade stays off until it is back: check its log |
 | `Model not found: /models/... - waiting for a deployed model...` | No model installed. `sudo omnimow-update-model`, or `host_setup.sh --model FILE`. The newest release with a model must carry the file for this hardware (`.bin` on the Radxa, `.onnx` on x86). See [Deploying](Deploying-the-AI-Model) |
 | `The model could not be created on the NPU ... openSessionForPriority failed / 0x72` | A system problem, not the model. FastRPC cannot open a session on the cDSP. Check the items below |
 | `WARNING: no fastrpc_shell_unsigned_3 from the host` | The DSP files are missing on the host (`/usr/share/qcom/.../dsp/cdsp`). Install the image's DSP/FastRPC packages |
@@ -102,7 +103,9 @@ The stack can be tried on an x86 PC in WSL 2 (Ubuntu 24.04), without cameras, NP
 | `/dev/ttyUSB_esp32_*` does not exist | The serial numbers in `/etc/udev/rules.d/99-omnimow.rules` are still `CHANGE_ME_*`. `sudo udevadm control --reload-rules && sudo udevadm trigger` |
 | The agent containers are not running | They are only started with `--profile esp32`, once both devices exist |
 | No topics from the ESP32 | The baud rate in `docker-compose.yml` must match the firmware (Drive 921600, Cutter 115200). Never build with `OMNIMOW_DEBUG_SERIAL` for normal operation |
-| The motors switch off after half a second | The watchdog: no `/mower/heartbeat`. Check that `app_backend` is running |
+| No ESP32 topics after a restart | The firmware waits until its micro-ROS agent answers: check that the agent containers run (`--profile esp32`, `docker ps`) |
+| The motors switch off after half a second | The watchdog: no `/mower/heartbeat`. Check that `app_backend` is running, then restart the drive ESP32 (`sudo omnimow-reset-esp32`, or switch the mower off and on): its emergency stop stays on until then |
+| The mower does not drive after a software update | The mower should reboot and restart the ESP32s by itself. Check `journalctl -b -u omnimow-esp32-reset` (are `/dev/ttyUSB_esp32_*` there?). Without an auto-reset circuit on the boards: switch the mower off and on |
 | The mower drives too fast or too slow / the odometry drifts | Calibrate `ERPM_PER_MPS` and `OMNIMOW_TRACK_WIDTH` |
 
 ## Localization and navigation
@@ -112,7 +115,7 @@ The stack can be tried on an x86 PC in WSL 2 (Ubuntu 24.04), without cameras, NP
 | `No map position yet - is slam/localization running?` | Check `slam` and `localization`. RTAB-Map needs to see enough landmarks (poor light/backlight) |
 | The mower "jumps" on the map | Always start from the charging station. Once the map is complete, switch to `OMNIMOW_SLAM_MODE=localization` |
 | The mower drives into the beds | Check the zones/exclusions and `OMNIMOW_NAV2_INFLATION_RADIUS`. Turn on `OMNIMOW_AI_GRASS_BOUNDARY` |
-| The mower stops for nothing | The AI sees false obstacles. Look at `/vision/detections`, and train with more examples of that situation |
+| The mower stops for nothing | The AI sees false obstacles: look at `/vision/detections`, and train with more examples of that situation. Long grass in the costmap (passes skipped on an open lawn): raise `OMNIMOW_SCAN_MIN_HEIGHT` (e.g. `0.08`) |
 
 ## Training server
 

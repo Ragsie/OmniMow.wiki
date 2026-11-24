@@ -74,9 +74,26 @@ The serial port is used by micro-ROS, so plain `Serial.print` corrupts the proto
 3. Configure the udev rules (see [Installation](Installation#6-connect-the-esp32s)).
 4. Test with **the blade removed** and the mower lifted off the ground.
 
+## Start-up and the blade command
+
+At start, each ESP32 waits until its micro-ROS agent answers before it connects. The agents are Docker
+containers, which start after the ESP32s when the mower boots (and after `omnimow-esp32-reset.service`
+restarted them following a software update); a session created without the agent would never connect.
+
+The Cutter Controller repeats the blade command to its VESC every 100 ms. `/cutter/speed` arrives about
+once a second, which is the VESC's default command timeout (VESC Tool: *App → Timeout*, 1 s), so the
+blade could otherwise stop between two messages.
+
 ## Watchdog
 
 Both ESP32s expect `/mower/heartbeat` from `app_backend` (every 200 ms). If nothing arrives for
 **500 ms** (the Radxa froze, a container is down, or the cable came loose), the Drive Controller switches
 off the motor relay and the Cutter Controller stops the blade. The bumper/STOP button triggers an
 emergency stop through a hardware interrupt.
+
+The Drive Controller's emergency stop **locks**: the relay stays off, even when the heartbeat comes back,
+until the ESP32 is restarted. This also happens on purpose during a
+[software update](Installation#how-the-mower-updates), so the mower cannot drive while its services
+restart; afterwards the mower reboots and restarts both ESP32s by itself (`omnimow-esp32-reset.service`,
+through the RTS line of the USB serial port). By hand: `sudo omnimow-reset-esp32`, or switch the mower
+off and on. The Cutter Controller starts again by itself when the heartbeat returns.

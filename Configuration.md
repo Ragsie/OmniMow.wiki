@@ -8,7 +8,7 @@ The settings are read from three files, in this order. A value in a later file w
 | `/etc/omnimow/robot.env` | **This mower's own values**: its measurements, other cameras, your fork, a training server ... | You, with `configure_robot.sh` or an editor. Outside the repository, so **software updates never touch it** |
 | `/etc/omnimow/hardware.env` | The hardware `host_setup.sh` found (platform, cameras, AI model) | `host_setup.sh`. Do not edit it: set the values in `robot.env`; they are only found automatically while they are `auto` |
 
-They are loaded by the containers (`env_file`), by `host_setup.sh`, by `update_model.sh` and by
+They are loaded by the containers (`env_file`, all but `app_backend` and `rosbridge_websocket`), by `host_setup.sh`, by `update_model.sh` and by
 `update_software.sh`. `robot.env` only needs the settings that differ from `omnimow.env`; everything it
 leaves out keeps following the defaults of new releases. The tables below show every setting and its
 default in `omnimow.env`; to change one, put it in `robot.env`.
@@ -43,7 +43,7 @@ drive wheels (where the robot turns). Enter keeps the value in brackets, and `0,
 Worked out from the answers: the Nav2 outline (`OMNIMOW_FOOTPRINT`), the circle around it
 (`OMNIMOW_ROBOT_RADIUS`), the inflation (robot radius + the extra distance) and the distance to the lawn
 edge during automatic mapping (`OMNIMOW_EDGE_DISTANCE` = half the width + 8 cm). With the Worx
-measurements this gives the defaults.
+measurements this gives the default outline, inflation and edge distance.
 
 Without a terminal (a software update from the app, cloud-init) nothing is asked and the defaults are
 used.
@@ -86,8 +86,8 @@ Platform, cameras, desktop, Portainer, training server and the update intervals 
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OMNIMOW_TRACK_WIDTH` | `0.40` | Track width (m). Also used by the ESP32 Drive firmware |
-| `OMNIMOW_ROBOT_RADIUS` | `0.28` | Robot radius (m) for the collision zone |
+| `OMNIMOW_TRACK_WIDTH` | `0.40` | Track width (m). Only used by the ESP32 Drive firmware, built in when it is flashed |
+| `OMNIMOW_ROBOT_RADIUS` | `0.28` | Robot radius (m). `mowing_control` keeps the keepout zone this far (+5 cm) inside the lawn edge |
 | `OMNIMOW_FOOTPRINT` | rectangle | Robot outline for Nav2 (m, x forward, y left) |
 | `OMNIMOW_NAV2_INFLATION_RADIUS` | `0.48` | Safety margin in the costmap. Larger than usual because the blade sits on the right-hand side |
 | `OMNIMOW_VESC_LEFT_ID` / `_RIGHT_ID` | `1` / `2` | VESC CAN IDs |
@@ -100,7 +100,7 @@ Platform, cameras, desktop, Portainer, training server and the update intervals 
 | `OMNIMOW_CAMERA_HEIGHT_Z` / `_OFFSET_X` / `_PITCH_Y` | `0.10` / `0.25` / `0.0` | Camera mounting (see [Hardware](Hardware)) |
 | `OMNIMOW_CAMERA_BACKEND` | `auto` | `auto`: two USB cameras (`v4l2`) when they are plugged in, otherwise the Radxa's MIPI cameras (`libcamera`). Or set `libcamera`, `gstreamer` (v4l2src) or `v4l2` (e.g. USB cameras) |
 | `OMNIMOW_CAMERA_ID_LEFT` / `_RIGHT` | device tree paths | libcamera IDs (`cam -l`). Swap them if the calibration reports "Left and right camera are swapped" |
-| `OMNIMOW_CAMERA_UPSIDE_DOWN` | `true` | The camera pair is mounted upside down. **Recalibrate after changing it** |
+| `OMNIMOW_CAMERA_UPSIDE_DOWN` | `false` | `true`: the camera pair is mounted upside down. **Recalibrate after changing it** |
 | `OMNIMOW_CAMERA_DEVICE_LEFT` / `_RIGHT` | empty | Only for `gstreamer`/`v4l2`, e.g. `/dev/video2` / `/dev/video3`. Empty: USB cameras are found by the USB port they are in (`/dev/v4l/by-path/...`). If left and right are swapped, swap the USB plugs |
 | `OMNIMOW_CAMERA_SENSOR_WIDTH` / `_HEIGHT` | `1920` / `1080` | Sensor format when GPU scaling is off |
 | `OMNIMOW_CAMERA_FORMAT` | empty | Empty = the camera chooses. `NV12` on Radxa OS (Qualcomm camera stack) |
@@ -116,6 +116,7 @@ Platform, cameras, desktop, Portainer, training server and the update intervals 
 | `OMNIMOW_AI_IMAGE_WIDTH` | `800` | Width of the colour image for the AI. 800 = the model's input size |
 | `OMNIMOW_STEREO_NUM_DISPARITIES` | `96` | More gives a shorter minimum distance but costs time |
 | `OMNIMOW_STEREO_MODE` | `3way` | `3way` (fastest), `sgbm` or `hh4` |
+| `OMNIMOW_SCAN_MIN_HEIGHT` | `0.05` | Lowest point (m above the ground) the virtual LiDAR counts as an obstacle for Nav2. Raise it (e.g. `0.08`) if long grass shows up as obstacles and passes are skipped |
 | `OMNIMOW_STEREO_FPS` | `10` | Stereo frames per second |
 | `OMNIMOW_STEREO_THREADS` | `4` | OpenCV threads |
 | `OMNIMOW_CALIB_BOARD_COLS` / `_ROWS` / `_SQUARE` | `10` / `7` / `0.025` | Checkerboard inner corners and square size (m) |
@@ -138,9 +139,14 @@ Platform, cameras, desktop, Portainer, training server and the update intervals 
 | `OMNIMOW_EDGE_DISTANCE` | `0.28` | Distance to the lawn edge during automatic mapping |
 | `OMNIMOW_AUTO_MAP_MAX_MIN` | `60` | Maximum time for one automatic mapping loop (min) |
 
-Docking (has defaults in the code and can be added to `robot.env`):
-`OMNIMOW_DOCK_STAGING_X` / `_Y` / `_YAW` (staging pose in front of the charging station on the map),
-`OMNIMOW_DOCK_SPEED` (`0.05` m/s), `OMNIMOW_DOCK_MAX_DISTANCE` (`2.0` m).
+## Docking
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OMNIMOW_DOCK_STAGING_DISTANCE` | `1.0` | Distance (m) in front of the dock where Nav2 stops before the slow approach. The dock's position is found by the mower itself (`/opt/omnimow/dock.json`, see [Docking](Mapping-and-Mowing#4-docking)) |
+| `OMNIMOW_DOCK_SPEED` | `0.05` | Speed (m/s) of the slow approach |
+| `OMNIMOW_DOCK_MAX_DISTANCE` | `2.0` | The approach stops after this many metres without charging current |
+| `OMNIMOW_DOCK_STAGING_X` / `_Y` / `_YAW` | empty | Only to fix the staging pose by hand (map metres, radians, all three). Empty: found automatically |
 
 ## Live video (app)
 
@@ -153,7 +159,7 @@ Docking (has defaults in the code and can be added to `robot.env`):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OMNIMOW_SOFTWARE_REPO` | `Ragsie/OmniMow` | GitHub repository whose newest release the mower offers as an update in the app. **Point it at your own fork** |
+| `OMNIMOW_SOFTWARE_REPO` | empty | GitHub repository (`owner/name`) whose newest release the mower offers as an update in the app. **Empty: the repository the mower was installed from** (the origin of the clone in `~/omnimow`, e.g. `Ragsie/OmniMow` or your fork). Set it to take the updates from another repository |
 | `OMNIMOW_SOFTWARE_CHECK_MIN` | `60` | Minutes between checks for a new release |
 
 ## Portainer
@@ -167,7 +173,7 @@ Docking (has defaults in the code and can be added to `robot.env`):
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `OMNIMOW_MODEL_REPO` | `Ragsie/OmniMow` | GitHub repository whose newest release with a model the model is fetched from. **Point it at your own repository if you train your own model** |
+| `OMNIMOW_MODEL_REPO` | empty | GitHub repository whose newest release with a model the model is fetched from. **Empty: the same repository as the software updates.** Set it if your models are published in another repository |
 | `OMNIMOW_MODEL_ASSET` | `MowerAIn_seg_htp_context.bin` | File name of the release asset for the Radxa NPU (QNN context binary) |
 | `OMNIMOW_MODEL_ASSET_ONNX` | `MowerAIn_seg.onnx` | File name of the release asset for the CPU (x86, Raspberry Pi) |
 | `OMNIMOW_MODEL_CHECK_MIN` | `60` | Minutes between checks for a new model |

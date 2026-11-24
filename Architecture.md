@@ -34,7 +34,7 @@ OmniMow has three layers:
 ## Docker containers
 
 All services are defined in `system_setup/docker-compose.yml` and run with `network_mode: host`,
-`restart: unless-stopped` and `ROS_DOMAIN_ID=1`. They read their settings from `system_setup/omnimow.env` (defaults), `/etc/omnimow/robot.env` (this mower's values) and `/etc/omnimow/hardware.env`.
+`restart: unless-stopped` and `ROS_DOMAIN_ID=1`. All but `app_backend` and `rosbridge_websocket` read their settings from `system_setup/omnimow.env` (defaults), `/etc/omnimow/robot.env` (this mower's values) and `/etc/omnimow/hardware.env`.
 
 | Service | Folder | Job |
 |---------|--------|-----|
@@ -44,7 +44,7 @@ All services are defined in `system_setup/docker-compose.yml` and run with `netw
 | `localization` | `system_setup/localization/` | [FusionCore](https://github.com/manankharwar/fusioncore) fuses IMU, wheel odometry and visual odometry (TF `odom → base_link`, `/fusion/odom`) |
 | `navigation` | `navigation/` | Nav2: planner, controller, behaviors, velocity smoother, collision monitor and BT navigator |
 | `mowing_control` | `mowing_control/` | Mowing missions: zones, coverage paths, edge following, blade control, hazard pause and return on low battery |
-| `docking_control` | `docking_control/` | Drives to a staging pose in front of the charging station, then slowly forward until charging current is measured |
+| `docking_control` | `docking_control/` | Drives to a staging pose in front of the charging station (found by the mower itself, `/opt/omnimow/dock.json`), then slowly forward until charging current is measured. Can be stopped at any time |
 | `app_backend` | `app_backend/` | FastAPI REST + WebSocket (port 9000) for the app: status, schedule, zones, calibration. Sends the heartbeat to the ESP32s |
 | `rosbridge_websocket` | `rosbridge_websocket/` | rosbridge on port 8000 |
 | `video_stream` | `video_stream/` | Live video for the app: the left camera image with the AI detections drawn on top, over WebRTC (aiortc) on port 8889. Only encodes while the app's live view is open |
@@ -59,7 +59,8 @@ All services are defined in `system_setup/docker-compose.yml` and run with `netw
 | `/stereo/left/camera_info` | `CameraInfo` | stereo_vision → slam, depth_fusion |
 | `/stereo/left/image_rect_color/compressed` | `CompressedImage` (JPEG, 800 px wide) | stereo_vision → depth_fusion, video_stream |
 | `/stereo/depth_image` | `Image` 16UC1 (mm, half size) | stereo_vision → depth_fusion |
-| `/scan` | `LaserScan` | stereo_vision → Nav2, mowing_control |
+| `/scan` | `LaserScan` (closest obstacle per angle) | stereo_vision → Nav2 costmaps + collision monitor, mowing_control |
+| `/scan_free` | `LaserScan` (farthest ground seen per angle) | stereo_vision → Nav2 costmaps (only clears: obstacles that are gone leave the map) |
 | `/vision/segmented_mask` | `Image` mono8 | depth_fusion → (debug) |
 | `/vision/obstacle_points` | `PointCloud2` (base_link) | depth_fusion → Nav2 costmaps + collision monitor |
 | `/vision/boundary_points` | `PointCloud2` (base_link) | depth_fusion → Nav2 costmaps, edge following |
@@ -85,15 +86,22 @@ Nav2 controller/behaviors ─▶ cmd_vel_nav ─▶ velocity_smoother ─▶ cmd
 The collision monitor has stop and slowdown polygons that use both `/scan` and the AI obstacles, so even
 a command coming straight from edge following is stopped in front of an obstacle.
 
+`docking_control` is the exception: the slow approach into the charging station and the backing out
+publish `/cmd_vel` directly, because the collision monitor would stop the mower in front of the
+station itself. They pause while a hazard is in view and stop at once on Stop or an emergency stop.
+
 ## Safety layers
 
 1. **AI hazard** (`/vision/hazard`): a dog in the image stops the blade. Mowing only resumes
-   `OMNIMOW_MOW_HAZARD_CLEAR_SEC` seconds after the dog is gone.
+   `OMNIMOW_MOW_HAZARD_CLEAR_SEC` seconds after the dog is gone. If the AI stops reporting (no
+   `/vision/hazard` for 3 s, e.g. `depth_fusion` is down or has no model), the blade stops too and the
+   mower waits.
 2. **Collision monitor** in Nav2 stops or slows the mower near obstacles.
 3. **Bumper/STOP button** on ESP32 Drive (interrupt on GPIO 15) triggers an immediate emergency stop.
 4. **IMU:** detects tilt and lift.
 5. **Heartbeat watchdog:** if no `/mower/heartbeat` arrives from the Radxa for 500 ms, ESP32 Drive
-   switches off the motor relay and ESP32 Cutter stops the blade.
+   switches off the motor relay and ESP32 Cutter stops the blade. ESP32 Drive stays stopped until it is
+   restarted; after a software update the mower does that itself (see [ESP32 firmware](ESP32-Firmware#watchdog)).
 
 ## Localization (no GPS)
 
@@ -119,6 +127,7 @@ See [Mapping and mowing](Mapping-and-Mowing).
 | `calibration/left.yaml`, `right.yaml`, `status.json` | The stereo calibration |
 | `maps/rtabmap.db` | The SLAM map of the garden |
 | `zones.json`, `mowing_progress.json` | Mowing zones and how far the mission has got |
+| `dock.json` | Where the charging station is on the map (saved by `docking_control` each time the mower docks or leaves the dock) |
 | `incoming_raw/` | Uncertain images for active learning (optionally an NFS mount to the training server) |
 | `stats.json` | Total distance driven and operating hours |
 | `software_update.json` | Installed version, newest release and update progress (shown in the app) |

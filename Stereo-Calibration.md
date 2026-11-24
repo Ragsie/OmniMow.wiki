@@ -68,5 +68,7 @@ camera mounting.
 If you have recorded image pairs (`left_XXX.png` / `right_XXX.png`), the calibration can be run on them:
 
 ```bash
-python3 stereo_vision/calibrate_stereo.py --images <folder>
+python3 stereo_vision/calibrate_stereo.py --images <folder> --out <output folder>
 ```
+
+Without `--out` the result goes to `/calibration`, the folder inside the `stereo_vision` container.

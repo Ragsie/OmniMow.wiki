@@ -49,15 +49,15 @@ chassis are removed.
 
 ## Camera mounting
 
-The camera position relative to the robot's centre of rotation (`base_link`). The defaults below are the
-Worx test rig; `configure_robot.sh` asks for your own (in cm and degrees) and saves them in `robot.env`:
+The camera position relative to the robot's centre of rotation (`base_link`). The defaults below are for the
+Worx Landroid; `configure_robot.sh` asks for your own (in cm and degrees) and saves them in `robot.env`:
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `OMNIMOW_CAMERA_HEIGHT_Z` | `0.10` | Height above the ground (m) |
 | `OMNIMOW_CAMERA_OFFSET_X` | `0.25` | Distance forward of the centre of rotation (m) |
 | `OMNIMOW_CAMERA_PITCH_Y` | `0.0` | Tilt in radians (positive = downward) |
-| `OMNIMOW_CAMERA_UPSIDE_DOWN` | `true` | `true` if the camera pair is mounted upside down (test rig). The images are turned 180° and left/right are swapped automatically |
+| `OMNIMOW_CAMERA_UPSIDE_DOWN` | `false` | `true` if the camera pair is mounted upside down. The images are turned 180° and left/right are swapped automatically. Recalibrate after changing it |
 
 These measurements are used both by the URDF (TF) and by `depth_fusion` when it projects AI pixels onto
 the ground. Wrong measurements put obstacles in the wrong place on the map.
